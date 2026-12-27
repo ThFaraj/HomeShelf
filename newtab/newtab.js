@@ -3,10 +3,11 @@ import {
   showMenu, menuFromButton, openDialog, confirmDialog, promptDialog, field, select, toggle, toast, setIconSource, openUrl,
 } from '../shared/ui.js';
 import {
-  loadState, saveGroups, saveSettings, BG_PRESETS, DEFAULT_SETTINGS, defaultGroups, stableJson, getBar, saveBar, BACKUP_KEYS,
+  loadState, saveGroups, saveSettings, DEFAULT_SETTINGS, defaultGroups, stableJson, getBar, saveBar, BACKUP_KEYS,
 } from '../shared/store.js';
-import { CELL_SETS, CELL_COLORS, cellFor } from '../shared/organize.js';
-import { initPanel, show as showPanel } from '../panel/panel.js';
+import { CELL_SETS, CELL_COLORS, MORE_COLORS, cellFor } from '../shared/organize.js';
+import { BG_PRESETS } from '../shared/wallpapers.js';
+import { initPanel, show as showPanel, closePanel } from '../panel/panel.js';
 import { WIDGET_TYPES, WIDGET_ORDER } from './widgets.js';
 
 let state;
@@ -76,6 +77,7 @@ function applySettings() {
   bg.className = image ? 'image' : s.bgType === 'color' || s.bgType === 'preset' ? 'color' : '';
   bg.style.setProperty('--bg-color', s.bgType === 'preset' ? (BG_PRESETS[s.bgPreset] || BG_PRESETS.dusk)[1] : s.bgColor);
   bg.style.setProperty('--bg-image', image ? `url("${image.replace(/"/g, '%22')}")` : 'none');
+  root.setProperty('--cell-alpha', s.bgType === 'default' ? '1' : String(Math.max(0, Math.min(100, Number(s.cellOpacity))) / 100));
   bg.style.setProperty('--bg-dim', String((Number(s.bgDim) || 0) / 100));
   updateColumns();
 }
@@ -226,11 +228,55 @@ $('#search').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('#q').value.trim();
   if (!q) return;
+  if (found[foundAt]) { openTile(found[foundAt], e); return; }
   const byNick = allTiles().find((t) => t.nick && t.nick.toLowerCase() === q.toLowerCase());
   if (byNick) { location.assign(byNick.url); return; }
   if (looksLikeUrl(q)) { location.assign(normalizeUrl(q)); return; }
   // Chrome's Search API uses whichever search engine is set in the browser.
   chrome.search.query({ text: q, disposition: 'CURRENT_TAB' }).catch((err) => toast(`Search failed: ${err.message}`));
+});
+
+// ---------------------------------------------------------------- quick filter: shortcuts that match the search field
+let found = [];
+let foundAt = -1; // nothing is chosen until an arrow key is used, so Enter still searches the web
+const plain = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+
+function matchTiles(text) {
+  const words = plain(text).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const seen = new Set();
+  return allTiles().filter((t) => t.url).map((t) => {
+    const title = plain(t.title), host = plain(hostOf(t.url)), nick = plain(t.nick);
+    if (!words.every((w) => title.includes(w) || host.includes(w) || nick.includes(w))) return null;
+    const w = words[0];
+    return { t, rank: nick === w ? 0 : title.startsWith(w) ? 1 : title.split(/\s+/).some((x) => x.startsWith(w)) ? 2 : host.startsWith(w) ? 3 : 4 };
+  }).filter(Boolean).sort((a, b) => a.rank - b.rank).map((x) => x.t)
+    .filter((t) => !seen.has(t.url) && seen.add(t.url)).slice(0, 6);
+}
+function drawFound() {
+  const box = $('#found'), q = $('#q');
+  found = S().quickFind && document.activeElement === q ? matchTiles(q.value) : [];
+  foundAt = -1;
+  box.replaceChildren(...found.map((t, i) => h('a', { class: 'found-item', id: `found-${i}`, role: 'option', 'aria-selected': 'false', href: t.url, tabindex: '-1',
+    onmousedown: (e) => e.preventDefault(), // keep the cursor in the field
+    onclick: (e) => { e.preventDefault(); openTile(t, e); } },
+  siteIcon(t.title, t.url), h('span', { class: 't', dir: 'auto' }, t.title), h('small', { class: 'muted', dir: 'ltr' }, hostOf(t.url)))));
+  box.hidden = !found.length;
+  q.setAttribute('aria-expanded', String(!!found.length));
+  q.removeAttribute('aria-activedescendant');
+}
+function chooseFound(d) {
+  foundAt = foundAt + d < -1 ? found.length - 1 : foundAt + d >= found.length ? -1 : foundAt + d;
+  $$('#found .found-item').forEach((el, i) => { el.classList.toggle('on', i === foundAt); el.setAttribute('aria-selected', String(i === foundAt)); });
+  if (foundAt < 0) $('#q').removeAttribute('aria-activedescendant'); else $('#q').setAttribute('aria-activedescendant', `found-${foundAt}`);
+}
+$('#q').addEventListener('input', drawFound);
+$('#q').addEventListener('focus', drawFound);
+$('#q').addEventListener('blur', drawFound);
+$('#q').addEventListener('keydown', (e) => {
+  if (e.isComposing) return;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length) { e.preventDefault(); chooseFound(e.key === 'ArrowDown' ? 1 : -1); }
+  else if (e.key === 'Escape') { if (!$('#q').value) $('#q').blur(); }
 });
 
 // ---------------------------------------------------------------- speed dial: finding things
@@ -312,7 +358,7 @@ function tileEl(t) {
   });
   a.addEventListener('dragend', () => { dragTileId = null; a.classList.remove('dragging'); clearDropMarks(); });
   // the middle of a folder takes the shortcut in; anywhere else drops before the tile
-  const into = (e) => { const r = a.getBoundingClientRect(); return folder && dragTileId !== t.id && e.clientX > r.left + r.width * 0.25; };
+  const into = (e) => { const r = a.getBoundingClientRect(); return folder && dragTileId !== t.id && (e.clientX - r.left) > r.width * 0.25; };
   a.addEventListener('dragover', (e) => {
     if (!dragTileId || dragTileId === t.id) return;
     e.preventDefault(); e.stopPropagation();
@@ -326,6 +372,16 @@ function tileEl(t) {
   });
   return a;
 }
+
+/** Open a shortcut the way a click on it would. */
+function openTile(t, e) {
+  if (isFolder(t)) { folderPath.push(t.id); renderDial(); return; }
+  const newTab = S().openIn === 'new';
+  if (!/^https?:|^file:/i.test(t.url)) { openUrl(t.url, e, { defaultNewTab: newTab }); return; }
+  if (newTab || e?.ctrlKey || e?.metaKey) chrome.tabs.create({ url: t.url, active: !(e?.ctrlKey || e?.metaKey) }); else location.assign(t.url);
+}
+/** The shortcuts the number keys open: the first nine on the page, in the order they are shown. */
+const numberedTiles = () => $$('#dial .tile[data-id]').slice(0, 9);
 
 const addTileEl = (cell) => h('button', { type: 'button', class: 'tile add', title: 'Add a shortcut', onclick: () => openTileDialog(null, { cell }) },
   h('div', { class: 'tile-box', html: ICONS.plus }), h('div', { class: 'tile-title' }, 'Add'));
@@ -366,6 +422,7 @@ function renderDial() {
     dial.replaceChildren(...sortedTiles(tiles).map(tileEl), ...(S().showAdd ? [addTileEl()] : []),
       ...(tiles.length ? [] : [h('div', { class: 'dial-empty' }, folders.length ? 'This folder is empty.' : 'No shortcuts in this group yet. Add one, drag a link here, or import a bookmarks file in settings.')]));
   }
+  if (S().numberKeys === 'show') numberedTiles().forEach((el, i) => el.append(h('span', { class: 'tile-num', 'aria-hidden': 'true' }, String(i + 1))));
   renderOrganizeHint();
   updateColumns();
 }
@@ -560,8 +617,21 @@ function cellMenu(x, y, c) {
   ]);
 }
 function cellColor(c) {
+  const all = [...CELL_COLORS, ...MORE_COLORS];
+  const own = all.includes(c.color) ? '' : c.color;
   let close;
-  ({ close } = openDialog({ title: `Color for ${c.name}`, body: h('div', { class: 'swatches' }, CELL_COLORS.map((col) => h('button', { type: 'button', class: col === c.color ? 'on' : '', style: { background: col }, 'aria-label': col, onclick: () => { c.color = col; persistGroups(); renderDial(); close(); } }))), actions: [{ label: 'Cancel' }] }));
+  const apply = (col) => { c.color = col; persistGroups(); renderDial(); };
+  const pick = h('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#5d8dfb', 'aria-label': 'Custom color' });
+  // shown on the page while choosing, saved once chosen
+  pick.addEventListener('input', () => { $(`.cell[data-cell="${c.id}"]`)?.style.setProperty('--cell', pick.value); custom.style.setProperty('--pick', pick.value); });
+  pick.addEventListener('change', () => { apply(pick.value); close(); });
+  const custom = h('label', { class: `custom-color${own ? ' on' : ''}`, style: { '--pick': own || 'transparent' } }, h('i'), h('span', {}, 'Custom color…'), pick);
+  ({ close } = openDialog({
+    title: `Color for ${c.name}`,
+    body: h('div', {}, h('div', { class: 'swatches cell-colors' }, all.map((col) => h('button', { type: 'button', class: col === c.color ? 'on' : '', style: { background: col }, 'aria-label': col, onclick: () => { apply(col); close(); } }))), custom),
+    actions: [{ label: 'Cancel' }],
+    onClose: renderDial,
+  }));
 }
 
 function pageMenu(x, y) {
@@ -617,14 +687,15 @@ function organizeDialog() {
   const existing = g.cells?.length ? g.cells : null;
   let set = 6;
   let names;
-  const colorOf = (n) => (existing || CELL_SETS[set].cells).find((c) => c.name === n)?.color;
+  const preset = () => CELL_SETS[set].cells.map((c) => ({ ...c }));
+  const colorOf = (n) => (existing || preset()).find((c) => c.name === n)?.color;
   const choice = new Map();
   const assign = () => {
-    names = (existing || CELL_SETS[set].cells).map((c) => c.name);
+    names = (existing || preset()).map((c) => c.name);
     for (const t of g.tiles) {
       const now = existing?.find((c) => c.id === t.cell)?.name;
-      const guess = isFolder(t) ? names.at(-1) : cellFor(t.url, set);
-      choice.set(t, now || (names.includes(guess) ? guess : names.at(-1)));
+      const kind = isFolder(t) ? '' : cellFor(t.url, set);
+      choice.set(t, now || names.find((n) => n === kind) || names.at(-1));
     }
   };
   assign();
@@ -1012,7 +1083,7 @@ function buildDrawer() {
   const bgUrl = h('input', { class: 'input', placeholder: 'or paste an image URL', value: s.bgImage && !s.bgImage.startsWith('data:') ? s.bgImage : '' });
   bgUrl.addEventListener('change', () => { set('bgImage', bgUrl.value.trim(), false); if (bgUrl.value.trim()) set('bgType', 'image', false); });
 
-  const bgSeg = h('div', { class: 'seg' }, [['default', 'Black'], ['color', 'Color'], ['preset', 'Presets'], ['daily', 'Daily'], ['image', 'Image']].map(([k, l]) =>
+  const bgSeg = h('div', { class: 'seg full' }, [['default', 'Black'], ['color', 'Color'], ['preset', 'Scenes'], ['daily', 'Daily'], ['image', 'Photo']].map(([k, l]) =>
     h('button', { type: 'button', class: s.bgType === k ? 'on' : '', onclick: () => { set('bgType', k, false); buildDrawer(); } }, l)));
 
   const sizeSeg = h('div', { class: 'seg' }, [['xs', 'XS'], ['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL']].map(([k, l]) =>
@@ -1021,13 +1092,18 @@ function buildDrawer() {
   const panelBar = h('div');
   getBar().then((bar) => {
     const row = (k, label) => { const t = toggle(bar[k]); t.querySelector('input').addEventListener('change', async (e) => saveBar({ ...await getBar(), [k]: e.target.checked })); return h('div', { class: 'set-row' }, h('span', {}, label), t); };
-    const side = select([['left', 'Left'], ['right', 'Right']], bar.side);
-    side.addEventListener('change', async () => saveBar({ ...await getBar(), side: side.value }));
-    panelBar.replaceChildren(h('div', { class: 'set-row' }, h('span', {}, 'Position'), side), row('floating', 'Float over the page'), row('autoClose', 'Close floating panel when the pointer leaves'), row('folderBadge', 'Show counts on bookmark folders'));
+    const side = select([['left', 'Left'], ['right', 'Right'], ['none', 'None']], s.showRail ? bar.side : 'none');
+    side.addEventListener('change', async () => {
+      const on = side.value !== 'none';
+      if (on) await saveBar({ ...await getBar(), side: side.value }); else closePanel();
+      set('showRail', on, false);
+      buildDrawer();
+    });
+    panelBar.replaceChildren(h('div', { class: 'set-row' }, h('span', {}, 'Side panel'), side), ...(s.showRail ? [row('floating', 'Float over the page'), row('autoClose', 'Close floating panel when the pointer leaves'), row('folderBadge', 'Show counts on bookmark folders')] : []));
   });
   const titles = select([['true', 'Always'], ['hover', 'On hover'], ['false', 'Never']], String(s.showTitles));
   titles.addEventListener('change', () => set('showTitles', titles.value === 'hover' ? 'hover' : titles.value === 'true'));
-  const swatches = h('div', { class: 'swatches' }, Object.entries(BG_PRESETS).map(([k, [name, css]]) => h('button', { type: 'button', title: name, 'aria-label': name, class: s.bgPreset === k ? 'on' : '', style: { background: css }, onclick: () => { set('bgPreset', k, false); buildDrawer(); } })));
+  const swatches = h('div', { class: 'swatches scenes' }, Object.entries(BG_PRESETS).map(([k, [name, css]]) => h('button', { type: 'button', title: name, 'aria-label': name, class: s.bgPreset === k ? 'on' : '', style: { background: css }, onclick: () => { set('bgPreset', k, false); buildDrawer(); } })));
 
   const g = group();
   const hasCells = !!g.cells?.length && !g.cellsOff;
@@ -1046,6 +1122,7 @@ function buildDrawer() {
     h('div', { class: 'drawer-body' },
       h('h3', {}, 'Search'),
       sw('showSearch', 'Show search field'),
+      sw('quickFind', 'Suggest my shortcuts as I type'),
       h('div', { class: 'tip' }, `Searches use the search engine set in ${BROWSER}.`),
 
       h('h3', {}, 'Speed Dial'),
@@ -1055,6 +1132,7 @@ function buildDrawer() {
       h('div', { class: 'set-row' }, h('span', {}, 'Titles'), titles),
       sw('showAdd', 'Show Add button'),
       sw('allowDrag', 'Rearrange by dragging'),
+      sel('numberKeys', 'Keys 1 to 9 open shortcuts', [['on', 'On'], ['show', 'On, show numbers'], ['off', 'Off']]),
       sel('openIn', 'Open shortcuts in', [['current', 'Same tab'], ['new', 'New tab']]),
       sel('iconSource', 'Icons from', [['google', 'Google (sharp)'], ['duckduckgo', 'DuckDuckGo'], ['browser', `${BROWSER} only (private)`]]),
       sel('reopen', 'New tabs open', [['last', 'Last used group'], ['first', 'First group'], ['default', 'Default group']]),
@@ -1069,7 +1147,8 @@ function buildDrawer() {
         sw('fitScreen', 'Fill the screen without scrolling'),
         h('div', { class: 'tip' }, 'Double-click a cell’s name to rename it. Drag the name to move the cell.'),
       ] : []),
-      h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); organizeDialog(); } }, h('span', { html: ICONS.sparkle }), 'Organize into cells…')),
+      h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); organizeDialog(); } }, h('span', { html: ICONS.sparkle }), 'Organize into cells…'),
+        h('button', { class: 'btn', onclick: () => importFromChromeFolder('sort') }, h('span', { html: ICONS.bookmark }), 'Fill cells from bookmarks…')),
 
       h('h3', {}, 'Widgets'),
       sw('showWidgets', 'Show widgets'),
@@ -1078,7 +1157,7 @@ function buildDrawer() {
       h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); openWidgetPicker(); } }, h('span', { html: ICONS.plus }), 'Add widget')),
 
       h('h3', {}, 'Appearance'),
-      h('div', { class: 'set-row' }, h('span', {}, 'Background'), bgSeg),
+      h('div', { class: 'set-stack' }, h('span', {}, 'Background'), bgSeg),
       s.bgType === 'color' ? h('div', { class: 'set-row' }, h('span', {}, 'Color'), colorIn) : null,
       s.bgType === 'preset' ? h('div', { class: 'set-stack' }, swatches) : null,
       s.bgType === 'daily' ? h('div', { class: 'set-stack' }, h('div', { class: 'tip' }, 'A new Unsplash photo every day, loaded from picsum.photos.'), range('bgDim', 'Darken image', 0, 80)) : null,
@@ -1086,11 +1165,11 @@ function buildDrawer() {
         h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => bgFile.click() }, h('span', { html: ICONS.upload }), 'Upload image…'),
           s.bgImage ? h('button', { class: 'btn sm ghost', onclick: () => { set('bgImage', '', false); buildDrawer(); } }, 'Remove') : null),
         bgUrl, bgFile, range('bgDim', 'Darken image', 0, 80)) : null,
+      s.bgType !== 'default' ? range('cellOpacity', 'Cell opacity', 0, 100) : null,
       h('div', { class: 'set-row' }, h('span', {}, 'Accent color'), accentIn),
       sel('pageWidth', 'Content width', [['narrow', 'Narrow'], ['normal', 'Normal'], ['wide', 'Wide'], ['full', 'Full width']]),
 
       h('h3', {}, 'Panel'),
-      sw('showRail', 'Show panel bar'),
       panelBar,
       h('div', { class: 'tip' }, 'Press ', h('kbd', {}, 'F4'), ' to show or hide the panel here. On other websites, open it from the Home Cove toolbar icon or with ', h('kbd', {}, 'Alt'), '+', h('kbd', {}, 'Shift'), '+', h('kbd', {}, 'P'), '.'),
       h('div', { class: 'set-stack' }, h('div', { class: 'row' },
@@ -1100,7 +1179,7 @@ function buildDrawer() {
       h('h3', {}, 'Import & backup'),
       h('div', { class: 'btn-col' },
         h('button', { class: 'btn', onclick: importFromFile }, h('span', { html: ICONS.importIcon }), 'Import a bookmarks file…'),
-        h('button', { class: 'btn', onclick: importFromChromeFolder }, h('span', { html: ICONS.bookmark }), `Import a ${BROWSER} bookmarks folder…`),
+        h('button', { class: 'btn', onclick: () => importFromChromeFolder('groups') }, h('span', { html: ICONS.bookmark }), `Import a ${BROWSER} bookmarks folder…`),
         h('button', { class: 'btn', onclick: exportBackup }, h('span', { html: ICONS.download }), 'Export backup'),
         h('button', { class: 'btn', onclick: restoreBackup }, h('span', { html: ICONS.upload }), 'Restore backup…'),
         h('button', { class: 'btn danger', onclick: resetAll }, h('span', { html: ICONS.refresh }), 'Reset start page')),
@@ -1180,21 +1259,52 @@ async function importFromFile() {
   showImportDialog(folders, file.name);
 }
 
-function showImportDialog(folders, source) {
+/** Put imported folders into the cells of the open group: one cell per folder, or sorted by the kind of site. Returns how many were added. */
+function importIntoCells(chosen, sort) {
+  const g = group();
+  const hadCells = !!g.cells?.length;
+  g.cells ||= [];
+  const cellNamed = (n) => g.cells.find((c) => c.name.toLowerCase() === n.toLowerCase());
+  if (sort && !hadCells) {
+    g.cells = CELL_SETS[6].cells.map((c) => ({ ...c, id: uid() }));
+  }
+  const kindCell = (url) => { const k = cellFor(url); return cellNamed(k) || cellNamed('Everyday') || g.cells.at(-1); };
+  if (sort && !hadCells) g.tiles.forEach((t) => { t.cell = (isFolder(t) ? g.cells.at(-1) : kindCell(t.url)).id; });
+  const have = new Set([...walkTiles(g.tiles)].map((t) => t.url));
+  let added = 0;
+  for (const f of chosen) {
+    const links = f.links.flatMap(function flat(l) { return l.links ? l.links.flatMap(flat) : [l]; }).filter((l) => !have.has(l.url) && have.add(l.url));
+    if (!links.length) continue;
+    let cell = sort ? null : cellNamed(f.name);
+    if (!sort && !cell) { cell = { id: uid(), name: f.name, color: CELL_COLORS[g.cells.length % CELL_COLORS.length] }; g.cells.push(cell); }
+    for (const l of links) { g.tiles.push({ id: uid(), title: l.title, url: l.url, added: Date.now(), cell: (cell || kindCell(l.url)).id }); added++; }
+  }
+  if (g.cells.length) delete g.cellsOff; else delete g.cells;
+  S().organizeHintDone = true; persistSettings();
+  folderPath = [];
+  return added;
+}
+
+function showImportDialog(folders, source, into = 'groups') {
   const anySD = folders.some((f) => f.speedDial);
   const checks = folders.map((f) => { const c = h('input', { type: 'checkbox' }); c.checked = anySD ? f.speedDial : false; return c; });
   const replace = toggle(true);
+  const replaceRow = h('div', { class: 'set-row' }, h('span', {}, 'Replace groups that have the same name'), replace);
+  const mode = select([['groups', 'New groups, one per folder'], ['cells', 'Cells in this group, one per folder'], ['sort', 'Cells in this group, sorted by type of site']], into);
+  const showRow = () => { replaceRow.hidden = mode.value !== 'groups'; };
+  mode.addEventListener('change', showRow); showRow();
+  const all = h('button', { type: 'button', class: 'btn sm ghost', style: { margin: '8px 0 12px' }, onclick: () => { const on = checks.some((c) => !c.checked); checks.forEach((c) => { c.checked = on; }); } }, 'Select all');
   const list = h('div', { class: 'imp-list' }, folders.map((f, i) => h('label', { class: 'imp-item' }, checks[i],
     h('span', { class: 't' }, f.name, f.path ? h('small', { class: 'muted' }, `  ${f.path}`) : null),
     f.speedDial ? h('span', { class: 'tag' }, 'Speed Dial') : null,
     h('span', { class: 'c' }, `${f.links.length}`))));
   openDialog({
-    title: 'Import speed dials',
+    title: 'Import bookmarks',
     wide: true,
     body: h('div', {},
-      h('p', { class: 'muted', style: { marginTop: 0 } }, `Pick the folders from ${source} to bring in. Each folder becomes a group.`),
-      list,
-      h('div', { class: 'set-row', style: { marginTop: '12px' } }, h('span', {}, 'Replace groups that have the same name'), replace)),
+      h('p', { class: 'muted', style: { marginTop: 0 } }, `Pick the folders from ${source} to bring in.`),
+      list, all,
+      field('Bring them in as', mode), replaceRow),
     actions: [
       { label: 'Cancel' },
       { label: 'Import', primary: true, onClick: async () => {
@@ -1202,6 +1312,14 @@ function showImportDialog(folders, source) {
         if (!chosen.length) { toast('Pick at least one folder'); return false; }
         const doReplace = replace.querySelector('input').checked;
         checkpoint();
+        if (mode.value !== 'groups') {
+          const n = importIntoCells(chosen, mode.value === 'sort');
+          if (!n) { undoStack.pop(); toast('Those sites are already in this group'); return false; }
+          await persistGroups();
+          closeDrawer(); renderAll();
+          toastUndo(`Shortcuts added: ${n}`);
+          return true;
+        }
         let added = 0;
         for (const f of chosen) {
           const make = (l) => (l.links ? { id: uid(), title: l.title, tiles: l.links.map(make), added: Date.now() } : { id: uid(), title: l.title, url: l.url, added: Date.now() });
@@ -1219,7 +1337,7 @@ function showImportDialog(folders, source) {
   });
 }
 
-async function importFromChromeFolder() {
+async function importFromChromeFolder(into) {
   const tree = await chrome.bookmarks.getTree();
   const folders = [];
   const walk = (n, path) => {
@@ -1230,7 +1348,7 @@ async function importFromChromeFolder() {
   };
   walk(tree[0], []);
   if (!folders.length) { toast('No bookmark folders with links found'); return; }
-  showImportDialog(folders, `your ${BROWSER} bookmarks`);
+  showImportDialog(folders, `your ${BROWSER} bookmarks`, into);
 }
 
 async function exportBackup() {
@@ -1293,6 +1411,18 @@ const dlChanged = debounce(() => rerenderWidgetsWatching('downloads'), 500);
 chrome.downloads.onCreated.addListener(dlChanged);
 chrome.downloads.onChanged.addListener(dlChanged);
 chrome.downloads.onErased.addListener(dlChanged);
+
+// keyboard: a number opens that shortcut, and a letter starts typing in the search field
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || e.defaultPrevented || !state || openView) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open], .ctx-menu') || !$('#drawer').hidden) return;
+  const n = !e.shiftKey && /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
+  if (n && !(e.code.startsWith('Numpad') && !/^\p{Nd}$/u.test(e.key))) {
+    if (S().numberKeys === 'off' || group().noDial) return;
+    const t = findTile(numberedTiles()[n - 1]?.dataset.id)?.t;
+    if (t) { e.preventDefault(); openTile(t); }
+  } else if (S().quickFind && S().showSearch && /^\p{L}$/u.test(e.key)) $('#q').focus(); // the letter lands in the field
+});
 
 // keyboard: "/" focuses search
 document.addEventListener('keydown', (e) => {

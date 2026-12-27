@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Home Cove: Start Page & Side Panel",
+  "name": "Home Cove: A Cozy Home for Your Favorite Sites",
   "short_name": "Home Cove",
-  "version": "2.0.7",
+  "version": "2.1.0",
   "description": "Your start page and sidebar in one: organized shortcuts, handy widgets, and websites docked beside your work. No account needed.",
   "minimum_chrome_version": "120",
   "icons": {

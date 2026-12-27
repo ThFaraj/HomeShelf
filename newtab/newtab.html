@@ -22,7 +22,8 @@
     <main id="main">
       <form id="search" class="search" role="search" autocomplete="off">
         <span id="searchIcon" class="search-icon" aria-hidden="true"></span>
-        <input id="q" name="q" type="search" spellcheck="false" aria-label="Search the web or type an address" placeholder="Search the web or type an address">
+        <input id="q" name="q" type="search" spellcheck="false" aria-label="Search the web or type an address" placeholder="Search the web or type an address" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list">
+        <div id="found" class="found" role="listbox" hidden></div>
       </form>
 
       <div id="hint"></div>

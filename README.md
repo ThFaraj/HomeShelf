@@ -1,6 +1,17 @@
-# Home Cove: Start Page & Side Panel
+# Home Cove: A Cozy Home for Your Favorite Sites
 
 A start page and side panel for Chrome and Brave (including Brave Origin).
+
+## What's new in 2.1.0
+
+- **More cell colors**: 16 colors to pick from, plus a custom picker for any color.
+- **New backgrounds**: six new calm scenes, for twelve in total. Cells are now slightly see-through over a background, and **Cell opacity** adjusts how much.
+- **Fill cells from bookmarks**: bring in your browser's bookmarks and have them sorted into your cells. Sites you already have are skipped.
+- **Quick filter**: matching shortcuts appear as you type in the search field. Press the down arrow, then Enter, to open one.
+- **Number keys**: click the page, then press `1` to `9` to open one of your first nine shortcuts.
+- **Side panel, your way**: put it on the left or the right, or choose **None** for a start page without it.
+
+Downloads and notes for each version are under [Releases](https://github.com/ThFaraj/home-cove/releases).
 
 ## Install in Chrome
 
@@ -29,7 +40,7 @@ The Home group starts with six cells: AI, Learn, Code, Work & mail, Science and 
 
 - **More or fewer cells**: press **+** or **−** next to *Number of cells*. When you remove a cell this way, its shortcuts move to the one before it.
 - **No cells**: choose **Plain grid** to spread your sites over the whole page. Choose **Cells** to bring your cells back as they were.
-- **Rename, recolor or move**: double-click a cell's name, use its **⋯** menu, or drag it by its name.
+- **Rename, recolor or move**: double-click a cell's name, use its **⋯** menu, or drag it by its name. *Change color* has 16 colors and a custom one.
 
 Each group has its own layout. If a group has no cells yet, right-click the page → **Organize into cells** to sort it. Press `Ctrl+Z` to undo any of these.
 
@@ -57,14 +68,21 @@ This folder holds only the extension. Your shortcuts, cells, notes, tasks and si
 - **Widgets**: Weather, Currency, Clock, Calendar, Tasks, Mail, Notes, Bookmarks, Reading List, History, Top Sites, Downloads, Feeds, Webpage.
 - **Undo**: `Ctrl+Z` undoes changes to shortcuts, cells, groups and widgets.
 - **Search**: uses the search engine set in your browser. Type a web address to open it directly.
+- **Quick filter**: matching shortcuts appear under the search field as you type. Press the down arrow and Enter to open one; Enter alone searches the web.
+- **Keyboard**: after clicking the page, press `1` to `9` to open one of the first nine shortcuts, or any letter to start searching. Settings can show the numbers or turn them off.
+- **Background**: black, a color, twelve built-in scenes, a daily photo, or your own picture.
 
 ## Importing bookmarks
 
-Settings → *Import a bookmarks file…* and choose an exported bookmarks file, or the `Bookmarks` file from a Chromium-based browser's profile folder. Pick the folders you want; each becomes a group.
+Settings → *Import a bookmarks file…* and choose an exported bookmarks file, or the `Bookmarks` file from a Chromium-based browser's profile folder. Pick the folders you want. They can become new groups, new cells in the open group, or be sorted into its cells by type of site.
+
+To use the bookmarks already in your browser, choose *Import a Chrome bookmarks folder…*, or *Fill cells from bookmarks…* under **Cells**. Sites the group already has are skipped, and *Undo* takes an import back.
 
 ## Sidebar
 
-The bar on the left holds Bookmarks, Downloads, History, Notes, Translate, Windows & Tabs, Reading List, Mail, Contacts, Calendar, Tasks, Feeds, Sessions and any websites you add.
+Choose where it goes in settings (gear) → **Side panel**: **Left**, **Right** or **None**. With None, the start page has no bar; `F4` still opens the panel when you want it.
+
+The bar holds Bookmarks, Downloads, History, Notes, Translate, Windows & Tabs, Reading List, Mail, Contacts, Calendar, Tasks, Feeds, Sessions and any websites you add.
 
 - Click a button to open its panel, click again to close it. `F4` shows or hides the panel.
 - **Remove a button**: right-click it → *Remove from sidebar*. For a website, choose *Remove site*.

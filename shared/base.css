@@ -78,7 +78,7 @@ svg { display: block; width: 100%; height: 100%; }
 }
 textarea.input { height: auto; padding: 8px 10px; resize: vertical; min-height: 80px; line-height: 1.45; }
 .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-select.input { padding-right: 6px; }
+select.input { padding-inline-end: 6px; }
 input[type=color].input { padding: 3px; width: 56px; }
 input[type=range] { accent-color: var(--accent); width: 100%; }
 
@@ -92,7 +92,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .switch { position: relative; display: inline-block; width: 36px; height: 20px; flex: none; }
 .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
 .switch-ui { position: absolute; inset: 0; border-radius: 20px; background: #2f2f34; transition: background .15s; }
-.switch-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch-ui::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .switch input:checked + .switch-ui { background: var(--accent); }
 .switch input:checked + .switch-ui::after { transform: translateX(16px); }
 .switch input:focus-visible + .switch-ui { box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -113,7 +113,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .ctx-item {
   display: flex; align-items: center; gap: 9px; width: 100%;
   border: 0; background: transparent; padding: 6px 10px; border-radius: 6px;
-  text-align: left; cursor: pointer; color: var(--text);
+  text-align: start; cursor: pointer; color: var(--text);
 }
 .ctx-item:hover, .ctx-item:focus-visible { background: var(--accent); color: #fff; outline: none; }
 .ctx-item.danger { color: var(--danger); }
@@ -137,12 +137,12 @@ dialog.dlg::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: blur(
 .dlg-head h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .dlg-body { padding: 10px 20px 6px; overflow: auto; }
 .dlg-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px 16px; }
-.dlg-foot .left { margin-right: auto; }
+.dlg-foot .left { margin-inline-end: auto; }
 
 /* ---------- toast ---------- */
 .toast-wrap { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 10000; pointer-events: none; }
 .toast { background: #0c0c0d; border: 1px solid var(--border-strong); color: var(--text); padding: 9px 16px; border-radius: 9px; box-shadow: var(--shadow); animation: pop .15s ease-out; transition: opacity .3s; }
-.toast button { pointer-events: auto; border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; margin-left: 12px; padding: 0; }
+.toast button { pointer-events: auto; border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; margin-inline-start: 12px; padding: 0; }
 .toast.out { opacity: 0; }
 
 /* ---------- favicons / rows ---------- */
@@ -185,6 +185,7 @@ dialog.dlg::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: blur(
 .fd-item span { font-size: 12px; color: var(--muted); }
 /* setting rows */
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
+.set-row[hidden] { display: none; }
 .set-row > span { color: var(--text); }
 .set-row .input { width: auto; max-width: 180px; }
 .set-row input[type=range] { max-width: 160px; }
@@ -201,7 +202,7 @@ dialog.dlg::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: blur(
 button.cal-day { border: 0; background: transparent; color: inherit; font-family: inherit; cursor: pointer; position: relative; }
 button.cal-day:hover { background: rgba(255,255,255,.08); }
 button.cal-day.today, button.cal-day.today:hover { background: var(--accent); }
-.ev-mark { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ev-mark { position: absolute; top: 4px; inset-inline-end: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .today .ev-mark { background: #fff; }
 .tk-add .tk-due { width: 38px; flex: none; padding: 0 9px; color: transparent; }
 .tk-add .tk-due:focus { color: inherit; }
@@ -211,7 +212,7 @@ button.cal-day.today, button.cal-day.today:hover { background: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip.on { border-color: var(--accent); background: var(--accent-soft); }
 .cust-list { display: grid; gap: 2px; }
-.cust-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; text-align: left; width: 100%; }
+.cust-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; text-align: start; width: 100%; }
 .cust-row:hover { background: rgba(255,255,255,.05); }
 .cust-row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cust-row .ico { width: 18px; height: 18px; flex: none; color: var(--text-2); }
