@@ -46,7 +46,7 @@ MAKE IT YOURS
 
 QUICK TO USE
 • Start typing to find a shortcut, or search the web
-• Press 1 to 9 to open your first nine shortcuts
+• Choose a shortcut for each number from 1 to 9, then open it with one key
 
 GOOD TO KNOW
 • Home Cove replaces your new tab page. Searches use the search engine set in your browser.

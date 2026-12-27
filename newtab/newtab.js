@@ -380,8 +380,55 @@ function openTile(t, e) {
   if (!/^https?:|^file:/i.test(t.url)) { openUrl(t.url, e, { defaultNewTab: newTab }); return; }
   if (newTab || e?.ctrlKey || e?.metaKey) chrome.tabs.create({ url: t.url, active: !(e?.ctrlKey || e?.metaKey) }); else location.assign(t.url);
 }
-/** The shortcuts the number keys open: the first nine on the page, in the order they are shown. */
-const numberedTiles = () => $$('#dial .tile[data-id]').slice(0, 9);
+/** What the keys 1 to 9 open, as number → shortcut. Only numbers the user gave a shortcut do anything; they work from every group. */
+const numberKeys = () => new Map(allTiles().filter((t) => t.key >= 1 && t.key <= 9).map((t) => [t.key, t]));
+/** Folders open on the page, so go to the group and folder that hold them first. */
+function openKey(t) {
+  if (!isFolder(t)) { openTile(t); return; }
+  const g = findTile(t.id).g;
+  const path = (list) => { for (const x of list) { if (x === t) return [x.id]; const deep = isFolder(x) && path(x.tiles); if (deep) return [x.id, ...deep]; } return null; };
+  if (g.id !== state.activeGroup) switchGroup(g.id);
+  folderPath = path(g.tiles); renderDial();
+}
+/** Give a number to one shortcut, or with no shortcut, free it. */
+function setKey(n, t) {
+  checkpoint();
+  for (const x of allTiles()) if (x.key === n) delete x.key;
+  if (t) t.key = n;
+  if (t && S().numberKeys === 'off') { S().numberKeys = 'show'; persistSettings(); }
+  persistGroups(); renderDial();
+}
+/** Choose which number key opens this shortcut. */
+function chooseKey(t) {
+  const keys = numberKeys();
+  let close;
+  ({ close } = openDialog({
+    title: `Number key for ${t.title}`,
+    body: h('div', {},
+      h('p', { class: 'muted' }, 'The number stays with this shortcut wherever you move it.'),
+      h('div', { class: 'key-grid' }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+        h('button', { type: 'button', class: `btn${t.key === n ? ' primary' : ''}`, onclick: () => { setKey(n, t); close(); toastUndo(`Press ${n} to open ${t.title}`); } },
+          h('b', {}, String(n)), h('small', { dir: 'auto' }, keys.get(n)?.title || 'Free'))))),
+    actions: [t.key ? { label: 'Remove number', left: true, onClick: () => { setKey(t.key); } } : null, { label: 'Cancel' }].filter(Boolean),
+  }));
+}
+/** All nine numbers in one place. */
+function keysDialog() {
+  const rows = h('div');
+  const draw = () => {
+    const keys = numberKeys();
+    rows.replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+      const pick = h('select', { class: 'input', 'aria-label': `Shortcut for ${n}` }, h('option', { value: '' }, 'None'),
+        ...state.groups.map((g) => [g.name, [...walkTiles(g.tiles)]]).filter(([, tiles]) => tiles.length)
+          .map(([name, tiles]) => h('optgroup', { label: name }, tiles.map((t) => h('option', { value: t.id }, t.title)))));
+      pick.value = keys.get(n)?.id || '';
+      pick.addEventListener('change', () => { setKey(n, findTile(pick.value)?.t); draw(); rows.querySelectorAll('select')[n - 1].focus(); });
+      return h('div', { class: 'set-row key-row' }, h('kbd', {}, String(n)), pick);
+    }));
+  };
+  draw();
+  openDialog({ title: 'Number keys', body: h('div', {}, h('p', { class: 'muted' }, 'Choose the shortcut each number opens. Click the page once before pressing a number.'), rows), actions: [{ label: 'Done', primary: true }] });
+}
 
 const addTileEl = (cell) => h('button', { type: 'button', class: 'tile add', title: 'Add a shortcut', onclick: () => openTileDialog(null, { cell }) },
   h('div', { class: 'tile-box', html: ICONS.plus }), h('div', { class: 'tile-title' }, 'Add'));
@@ -422,7 +469,7 @@ function renderDial() {
     dial.replaceChildren(...sortedTiles(tiles).map(tileEl), ...(S().showAdd ? [addTileEl()] : []),
       ...(tiles.length ? [] : [h('div', { class: 'dial-empty' }, folders.length ? 'This folder is empty.' : 'No shortcuts in this group yet. Add one, drag a link here, or import a bookmarks file in settings.')]));
   }
-  if (S().numberKeys === 'show') numberedTiles().forEach((el, i) => el.append(h('span', { class: 'tile-num', 'aria-hidden': 'true' }, String(i + 1))));
+  if (S().numberKeys === 'show') numberKeys().forEach((t, n) => $(`#dial .tile[data-id="${t.id}"]`)?.append(h('span', { class: 'tile-num', 'aria-hidden': 'true' }, String(n))));
   renderOrganizeHint();
   updateColumns();
 }
@@ -525,6 +572,7 @@ function tileMenu(x, y, t) {
     ]),
     'sep',
     { label: 'Edit…', icon: ICONS.edit, onClick: () => (isFolder(t) ? renameFolder(t) : openTileDialog(t)) },
+    { label: t.key ? `Number key: ${t.key}…` : 'Number key…', icon: ICONS.grid, onClick: () => chooseKey(t) },
     { label: 'Choose picture…', icon: ICONS.image, onClick: () => pickThumb(t) },
     t.thumb ? { label: 'Clear picture', icon: ICONS.close, onClick: () => { checkpoint(); delete t.thumb; persistGroups(); renderDial(); } } : null,
     ...(move.length ? [{ header: 'Move to' }, ...move] : []),
@@ -1132,7 +1180,8 @@ function buildDrawer() {
       h('div', { class: 'set-row' }, h('span', {}, 'Titles'), titles),
       sw('showAdd', 'Show Add button'),
       sw('allowDrag', 'Rearrange by dragging'),
-      sel('numberKeys', 'Keys 1 to 9 open shortcuts', [['on', 'On'], ['show', 'On, show numbers'], ['off', 'Off']]),
+      sel('numberKeys', 'Number keys open shortcuts', [['show', 'On, show numbers'], ['on', 'On'], ['off', 'Off']]),
+      h('button', { class: 'btn sm full-btn', onclick: keysDialog }, 'Choose number keys…'),
       sel('openIn', 'Open shortcuts in', [['current', 'Same tab'], ['new', 'New tab']]),
       sel('iconSource', 'Icons from', [['google', 'Google (sharp)'], ['duckduckgo', 'DuckDuckGo'], ['browser', `${BROWSER} only (private)`]]),
       sel('reopen', 'New tabs open', [['last', 'Last used group'], ['first', 'First group'], ['default', 'Default group']]),
@@ -1418,9 +1467,10 @@ document.addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open], .ctx-menu') || !$('#drawer').hidden) return;
   const n = !e.shiftKey && /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
   if (n && !(e.code.startsWith('Numpad') && !/^\p{Nd}$/u.test(e.key))) {
-    if (S().numberKeys === 'off' || group().noDial) return;
-    const t = findTile(numberedTiles()[n - 1]?.dataset.id)?.t;
-    if (t) { e.preventDefault(); openTile(t); }
+    if (S().numberKeys === 'off') return;
+    const t = numberKeys().get(Number(n));
+    e.preventDefault();
+    if (t) openKey(t); else toast(`No shortcut has the number ${n} yet. Right-click a shortcut and choose Number key.`);
   } else if (S().quickFind && S().showSearch && /^\p{L}$/u.test(e.key)) $('#q').focus(); // the letter lands in the field
 });
 

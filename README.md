@@ -2,13 +2,17 @@
 
 A start page and side panel for Chrome and Brave (including Brave Origin).
 
+## What's new in 2.1.3
+
+- **Your own number keys**: choose which shortcut each number from `1` to `9` opens, wherever it sits on the page. Right-click a shortcut → *Number key…*, or set all nine in settings → *Choose number keys…*. Numbers do nothing until you assign them.
+
 ## What's new in 2.1.0
 
 - **More cell colors**: 16 colors to pick from, plus a custom picker for any color.
 - **New backgrounds**: six new calm scenes, for twelve in total. Cells are now slightly see-through over a background, and **Cell opacity** adjusts how much.
 - **Fill cells from bookmarks**: bring in your browser's bookmarks and have them sorted into your cells. Sites you already have are skipped.
 - **Quick filter**: matching shortcuts appear as you type in the search field. Press the down arrow, then Enter, to open one.
-- **Number keys**: click the page, then press `1` to `9` to open one of your first nine shortcuts.
+- **Number keys**: open shortcuts with `1` to `9`.
 - **Side panel, your way**: put it on the left or the right, or choose **None** for a start page without it.
 
 Downloads and notes for each version are under [Releases](https://github.com/ThFaraj/home-cove/releases).
@@ -69,7 +73,7 @@ This folder holds only the extension. Your shortcuts, cells, notes, tasks and si
 - **Undo**: `Ctrl+Z` undoes changes to shortcuts, cells, groups and widgets.
 - **Search**: uses the search engine set in your browser. Type a web address to open it directly.
 - **Quick filter**: matching shortcuts appear under the search field as you type. Press the down arrow and Enter to open one; Enter alone searches the web.
-- **Keyboard**: after clicking the page, press `1` to `9` to open one of the first nine shortcuts, or any letter to start searching. Settings can show the numbers or turn them off.
+- **Keyboard**: after clicking the page, press `1` to `9` to open a shortcut, or any letter to start searching. You choose which shortcut each number opens: right-click it → *Number key…*, or settings → *Choose number keys…*. The number stays with the shortcut when you move it and works from every group. Settings can hide the numbers or turn the keys off.
 - **Background**: black, a color, twelve built-in scenes, a daily photo, or your own picture.
 
 ## Importing bookmarks
