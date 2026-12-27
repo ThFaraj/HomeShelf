@@ -79,7 +79,7 @@ export const DEFAULT_SETTINGS = {
   showNav: true,
   pageWidth: 'normal',    // narrow | normal | wide
   quickFind: true,        // match shortcuts while typing in the search field
-  numberKeys: 'on',       // off | on | show (with the numbers on the shortcuts)
+  numberKeys: 'show',     // off | on | show (with the numbers on the shortcuts); the user gives shortcuts their numbers
 };
 
 export async function loadState() {
