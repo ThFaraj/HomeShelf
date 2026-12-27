@@ -447,7 +447,7 @@ PANELS.bookmarks = async () => {
     const open = exp.has(n.id);
     const row = h('div', {
       class: 'row-item', draggable: n.parentId !== '0' ? 'true' : null, tabindex: '0', title: n.url || n.title,
-      style: { paddingLeft: `${8 + depth * 14}px` },
+      style: { paddingInlineStart: `${8 + depth * 14}px` },
     },
     isFolder ? h('span', { class: 'chev' + (open ? ' open' : ''), html: ICONS.chevron }) : h('span', { class: 'chev none' }),
     isFolder ? ico(open ? 'folderOpen' : 'folder') : imgWithFallback(browserFavicon(n.url, 32), n.title, n.url),
@@ -533,7 +533,7 @@ PANELS.bookmarks = async () => {
         frag.append(bmRow(n, depth));
         if (!n.url && exp.has(n.id)) {
           if (n.children?.length) walk(sorted(n.children), depth + 1);
-          else frag.append(h('div', { class: 'row-item muted', style: { paddingLeft: `${36 + (depth + 1) * 14}px`, cursor: 'default' } }, 'Empty'));
+          else frag.append(h('div', { class: 'row-item muted', style: { paddingInlineStart: `${36 + (depth + 1) * 14}px`, cursor: 'default' } }, 'Empty'));
         }
       }
     };
@@ -736,7 +736,7 @@ PANELS.history = async () => {
     const r = h('div', { class: 'row-item', title: it.url, tabindex: '0' },
       imgWithFallback(browserFavicon(it.url, 32), it.title, it.url),
       h('span', { class: 't' }, it.title || it.url, h('small', {}, hostOf(it.url))),
-      h('span', { class: 'm hide-on-hover' }, new Date(it.lastVisitTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+      h('span', { class: 'm hide-on-hover' }, new Date(it.lastVisitTime).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })),
       h('span', { class: 'acts' }, iconBtn('trash', 'Remove from history', async (e) => { e.stopPropagation(); await chrome.history.deleteUrl({ url: it.url }); r.remove(); })));
     r.addEventListener('click', (e) => openUrl(it.url, e));
     middleClickOpen(r, it.url);
@@ -892,7 +892,7 @@ const LANGS = [
   ['fa', 'Persian'], ['pl', 'Polish'], ['pt', 'Portuguese'], ['ro', 'Romanian'], ['ru', 'Russian'], ['es', 'Spanish'], ['sv', 'Swedish'],
   ['th', 'Thai'], ['tr', 'Turkish'], ['uk', 'Ukrainian'], ['ur', 'Urdu'], ['vi', 'Vietnamese'],
 ];
-const RTL = new Set(['ar', 'he', 'fa', 'ur']);
+const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur']);
 const langName = (c) => LANGS.find((l) => l[0] === c)?.[1] || c;
 
 function guessLang(text) {
@@ -1007,7 +1007,7 @@ PANELS.translate = async ({ text: incoming } = {}) => {
       }
       if (my !== seq) return;
       out.textContent = result;
-      out.dir = RTL.has(dst) ? 'rtl' : 'ltr';
+      out.dir = RTL_LANGS.has(dst) ? 'rtl' : 'ltr';
       info.textContent = `${fromSel.value === 'auto' ? `Detected ${langName(src)} · ` : ''}${engine}`;
     } catch (e) {
       if (my !== seq) return;

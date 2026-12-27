@@ -241,7 +241,7 @@ export function registerExtraPanels(PANELS, { view, iconBtn, ico, searchBox, act
             h('span', { class: 'acts' }, iconBtn('external', 'Open in new window', (e) => { e.stopPropagation(); restore(s); }), iconBtn('more', 'More', (e) => { e.stopPropagation(); const b = e.currentTarget.getBoundingClientRect(); menu(b.left, b.bottom); }))),
           () => { if (isOpen) open.delete(s.id); else open.add(s.id); draw(); });
           r.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(e.clientX, e.clientY); });
-          return [r, ...(isOpen ? s.windows.flatMap((w) => w.tabs.map((t) => { const x = linkRow(t.url, imgWithFallback(faviconFor(t.url, 32), t.title, t.url), h('span', { class: 't' }, t.title)); x.style.paddingLeft = '34px'; return x; })) : [])];
+          return [r, ...(isOpen ? s.windows.flatMap((w) => w.tabs.map((t) => { const x = linkRow(t.url, imgWithFallback(faviconFor(t.url, 32), t.title, t.url), h('span', { class: 't' }, t.title)); x.style.paddingInlineStart = '34px'; return x; })) : [])];
         }) : [h('div', { class: 'empty' }, 'Save the tabs you have open and bring them all back later.')]));
     }
     await draw();

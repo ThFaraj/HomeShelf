@@ -24,11 +24,7 @@ async function saveIconLinks(tabs) {
 }
 chrome.tabs.onUpdated.addListener((id, change, tab) => { if (change.favIconUrl) saveIconLinks([tab]); });
 
-async function setup() {
-  chrome.tabs.query({}).then(saveIconLinks).catch(() => {});
-  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-  await registerFrameScript().catch((e) => console.warn('HomeShelf: frame script', e.message));
-  await upgradeFrameRules().catch((e) => console.warn('HomeShelf: frame rules', e.message));
+async function addMenus() {
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({ id: 'hb-add-page', title: 'Add page to Start Page', contexts: ['page'] });
   chrome.contextMenus.create({ id: 'hb-add-link', title: 'Add link to Start Page', contexts: ['link'] });
@@ -37,6 +33,14 @@ async function setup() {
   chrome.contextMenus.create({ id: 'hb-sep', type: 'separator', contexts: ['selection'] });
   chrome.contextMenus.create({ id: 'hb-note', title: 'Add selection to Notes', contexts: ['selection'] });
   chrome.contextMenus.create({ id: 'hb-translate', title: 'Translate selection', contexts: ['selection'] });
+}
+
+async function setup() {
+  chrome.tabs.query({}).then(saveIconLinks).catch(() => {});
+  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  await registerFrameScript().catch((e) => console.warn('HomeShelf: frame script', e.message));
+  await upgradeFrameRules().catch((e) => console.warn('HomeShelf: frame rules', e.message));
+  await addMenus();
 }
 chrome.runtime.onInstalled.addListener(setup);
 chrome.runtime.onStartup.addListener(() => chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {}));

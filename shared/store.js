@@ -73,19 +73,13 @@ export const DEFAULT_SETTINGS = {
   bgColor: '#38383d',
   bgImage: '',
   bgDim: 30,
+  cellOpacity: 70,        // over a background; cells on plain black stay solid
   accent: '#5d8dfb',
   showRail: true,
   showNav: true,
   pageWidth: 'normal',    // narrow | normal | wide
-};
-
-export const BG_PRESETS = {
-  dusk: ['Dusk', 'linear-gradient(160deg, #2b3350 0%, #57486f 48%, #b0657a 100%)'],
-  aurora: ['Aurora', 'radial-gradient(900px 600px at 20% 0%, #1f7a6d 0%, transparent 70%), radial-gradient(1000px 700px at 90% 20%, #39468f 0%, transparent 70%), #141c2c'],
-  dunes: ['Dunes', 'linear-gradient(170deg, #40344a 0%, #8a5a4c 55%, #c99a62 100%)'],
-  forest: ['Forest', 'linear-gradient(165deg, #16241f 0%, #2c4d40 60%, #6b8a5e 100%)'],
-  ocean: ['Ocean', 'linear-gradient(180deg, #12233a 0%, #1f4e6b 60%, #3f8795 100%)'],
-  graphite: ['Graphite', 'linear-gradient(180deg, #2c2c30 0%, #1b1b1e 100%)'],
+  quickFind: true,        // match shortcuts while typing in the search field
+  numberKeys: 'on',       // off | on | show (with the numbers on the shortcuts)
 };
 
 export async function loadState() {

@@ -1,7 +1,7 @@
 # Chrome Web Store listing
 
 ## Name
-HomeShelf: Start Page & Side Panel
+HomeShelf: A Cozy Home for Your Favorite Sites
 
 ## Summary (132 characters at most)
 Your start page and sidebar in one: organized shortcuts, handy widgets, and websites docked beside your work. No account needed.
@@ -35,11 +35,18 @@ Bookmarks, downloads, history, notes, translate, windows and tabs, reading list,
 Weather, currency, clock, calendar, tasks, mail, notes, bookmarks, reading list, history, top sites, downloads, feeds, and webpage.
 
 MAKE IT YOURS
-• Choose a background, accent color, icon size and layout
+• Choose a calm built-in scene, a daily photo or your own picture as the background
+• Give each cell its own color, from 16 choices or any color you like
+• Put the sidebar on the left or the right, or turn it off on your start page
+• Choose the accent color, icon size and layout
 • Drag shortcuts, cells and sidebar buttons where you want them
 • Add dividers to group your sidebar buttons
 • Undo changes to shortcuts and widgets with Ctrl+Z
-• Import shortcuts from a bookmarks file
+• Fill your cells from your browser's bookmarks, or import a bookmarks file
+
+QUICK TO USE
+• Start typing to find a shortcut, or search the web
+• Press 1 to 9 to open your first nine shortcuts
 
 GOOD TO KNOW
 • HomeShelf replaces your new tab page. Searches use the search engine set in your browser.

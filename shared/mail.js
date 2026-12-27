@@ -1,4 +1,5 @@
 // Unread Gmail through Google's own inbox feed, using the sign-in already in Chrome.
+
 const FEED = 'https://mail.google.com/mail/u/0/feed/atom';
 const ORIGINS = { origins: ['https://mail.google.com/*'] };
 export const MAIL_SITES = [['Gmail', 'https://mail.google.com/'], ['Outlook', 'https://outlook.live.com/mail/'], ['Office 365', 'https://outlook.office.com/mail/'], ['Proton Mail', 'https://mail.proton.me/'], ['Tuta', 'https://app.tuta.com/']];

@@ -1,5 +1,7 @@
 // Sorting shortcuts into category cells.
 export const CELL_COLORS = ['#5d8dfb', '#4fbf87', '#ef6b6b', '#e0a33e', '#b07cf5', '#3fc1c9', '#ef7fb3', '#9a9aa4'];
+// Offered after those when choosing a color. New cells keep cycling through the first eight.
+export const MORE_COLORS = ['#2f5fe0', '#1f9d55', '#c8323a', '#f2c230', '#7a4fe0', '#8fd14f', '#d4af37', '#f4f4f6'];
 
 // First match wins, so the specific hosts come before the broad ones.
 export const CELLS = [

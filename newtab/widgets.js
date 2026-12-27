@@ -41,7 +41,7 @@ const icon = (name, cls = 'ico') => h('span', { class: cls, html: ICONS[name] })
 // Weather (Open-Meteo, no key needed)
 // ======================================================================
 function wmo(code, isDay) {
-  if (code === 0) return [isDay ? 'clearDay' : 'clearNight', 'Clear'];
+  if (code === 0) return [isDay ? 'clearDay' : 'clearNight', 'Clear sky'];
   if (code <= 2) return [isDay ? 'partlyDay' : 'partlyNight', code === 1 ? 'Mainly clear' : 'Partly cloudy'];
   if (code === 3) return ['cloudy', 'Overcast'];
   if (code === 45 || code === 48) return ['fog', 'Fog'];
@@ -373,10 +373,10 @@ const clock = {
     const zoneEls = zones.map((z) => [z, h('b')]);
     const tick = () => {
       const now = new Date();
-      time.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: c.seconds ? '2-digit' : undefined, hour12: c.hour12 });
+      time.textContent = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: c.seconds ? '2-digit' : undefined, hour12: c.hour12 });
       date.textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       if (c.hijri) hijri.textContent = now.toLocaleDateString('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
-      for (const [z, el] of zoneEls) el.textContent = now.toLocaleTimeString([], { timeZone: z, hour: '2-digit', minute: '2-digit', hour12: c.hour12 });
+      for (const [z, el] of zoneEls) el.textContent = now.toLocaleTimeString(undefined, { timeZone: z, hour: '2-digit', minute: '2-digit', hour12: c.hour12 });
     };
     tick();
     body.replaceChildren(h('div', { class: 'clk' }, time, date, c.hijri ? hijri : null,
