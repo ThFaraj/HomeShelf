@@ -1,0 +1,93 @@
+# Home Cove: Start Page & Side Panel
+
+A start page and side panel for Chrome and Brave (including Brave Origin).
+
+## Install in Chrome
+
+1. Get the folder: on the GitHub page, click **Code → Download ZIP** and unzip it, or run `git clone`. Keep it somewhere permanent (for example `~/chrome-extensions/home-cove`). Chrome loads it from there, so don't delete it.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the `home-cove` folder.
+4. Open a new tab. When Chrome asks whether to keep the new page, click **Keep it**.
+5. Pin the Home Cove icon (puzzle-piece menu → pin) so the side panel is one click away.
+
+### Install in Brave or Brave Origin
+
+The same folder works in both browsers, so there is nothing separate to download. Follow the steps above, using `brave://extensions`.
+
+- Each browser keeps its own shortcuts and notes. To copy yours, use **Export backup** in one and **Restore backup…** in the other. Later changes don't sync.
+- If Brave's own page still opens in new tabs, open Brave's settings and search for **New tab page shows**.
+- Brave has its own sidebar. If you see two, open Brave's settings, search for **Show Sidebar** and choose **Never**.
+- Brave has no built-in translator for extensions, so the Translate panel sends text to the online service (MyMemory).
+
+### After changing or updating the files
+
+Open `chrome://extensions`, press the reload button on Home Cove, then open a new tab. Your shortcuts and settings stay.
+
+## Choose your layout
+
+The Home group starts with six cells: AI, Learn, Code, Work & mail, Science and Everyday. Change them in settings (gear) → **Cells**:
+
+- **More or fewer cells**: press **+** or **−** next to *Number of cells*. When you remove a cell this way, its shortcuts move to the one before it.
+- **No cells**: choose **Plain grid** to spread your sites over the whole page. Choose **Cells** to bring your cells back as they were.
+- **Rename, recolor or move**: double-click a cell's name, use its **⋯** menu, or drag it by its name.
+
+Each group has its own layout. If a group has no cells yet, right-click the page → **Organize into cells** to sort it. Press `Ctrl+Z` to undo any of these.
+
+## Back up your data and get it back
+
+This folder holds only the extension. Your shortcuts, cells, notes, tasks and sidebar are stored in the browser, so save them separately:
+
+- **Save**: settings (gear) → **Export backup**. Keep the file somewhere safe; it holds your personal data.
+- **Get it back**: install Home Cove as above, then settings → **Restore backup…** and pick the file. This replaces what is there. The browser may ask again for access to the sites in your sidebar.
+
+## Optional
+
+- Remove Chrome's strip at the bottom of the page (extension name and *Customize Chrome*): right-click the strip → **Hide footer on new tab page**. Chrome adds it, so Home Cove can't turn it off for you. To bring it back: *Customize Chrome* → **Footer** → **Show footer on new tab page**.
+- Put the side panel on the left: **Chrome Settings → Appearance → Side panel → Show on left**.
+- Make it your home page too: **Settings → On startup → Open the New Tab page**, and **Settings → Appearance → Show home button → New Tab page**.
+- Change the panel shortcut (default `Alt+Shift+P`) at `chrome://extensions/shortcuts`.
+
+## Start page
+
+- **Groups**: click to switch, double-click to rename, drag to reorder, right-click for more. `+` adds a group or a widgets-only dashboard.
+- **Navigation bar**: Bookmarks, History, Notes, Calendar and Mail open as full pages.
+- **Shortcuts**: use *Add*, drag or paste a link, or right-click any page → *Add page to Start Page*. Give one a nickname to open it from the search field.
+- **Folders**: right-click the page → *New folder*. Drop shortcuts on a folder to put them in.
+- **Cells**: right-click the page → *Organize into cells* to sort a group into named categories side by side. Drag shortcuts between cells and drag a cell's title to move it. Cells share the screen equally and icons use the size you choose in settings, shrinking when there are too many to fit.
+- **Widgets**: Weather, Currency, Clock, Calendar, Tasks, Mail, Notes, Bookmarks, Reading List, History, Top Sites, Downloads, Feeds, Webpage.
+- **Undo**: `Ctrl+Z` undoes changes to shortcuts, cells, groups and widgets.
+- **Search**: uses the search engine set in your browser. Type a web address to open it directly.
+
+## Importing bookmarks
+
+Settings → *Import a bookmarks file…* and choose an exported bookmarks file, or the `Bookmarks` file from a Chromium-based browser's profile folder. Pick the folders you want; each becomes a group.
+
+## Sidebar
+
+The bar on the left holds Bookmarks, Downloads, History, Notes, Translate, Windows & Tabs, Reading List, Mail, Contacts, Calendar, Tasks, Feeds, Sessions and any websites you add.
+
+- Click a button to open its panel, click again to close it. `F4` shows or hides the panel.
+- **Remove a button**: right-click it → *Remove from sidebar*. For a website, choose *Remove site*.
+- **Add websites**: press `+`, tick as many as you like (your start page sites are listed) or type addresses separated by spaces, then *Add*.
+- **Bring something back**: press `+` and pick it under *Removed buttons*, or open *Removed sites…*.
+- **Change several at once**: *Customize sidebar* (sliders icon at the bottom) has a switch for every button, and *Reset to default*.
+- Drag buttons to reorder them.
+- **Dividers**: right-click a button → *Add divider above*, or use *Add divider* in *Customize sidebar*. Drag a divider to move it; right-click it to remove it.
+- Each website has back, forward, reload, mobile/desktop view, zoom, mute and periodic reload.
+- On other websites the same panel opens in Chrome's side panel, from the toolbar icon or `Alt+Shift+P`.
+
+Some sites and most sign-in pages won't work inside the sidebar. To show a site there, Home Cove removes the framing and content-security headers it sends, only for that site and only inside Home Cove.
+
+## Data sources
+
+- Weather: Open-Meteo (no account needed)
+- Currency: fawazahmed0 exchange-api (no account needed)
+- Mail: Gmail's own unread feed, using the account you're signed in to
+- Daily background: picsum.photos (Unsplash photos)
+- Site logos: a few are bundled in `icons/sites`; the rest come from Google's favicon service by default, then from the site itself; switch to "Chrome only" in settings for fully private icons.
+
+Everything you set up is stored locally in the browser. Use *Export backup* to keep a copy.
+
+## License
+
+Home Cove is free software under the [GNU General Public License v3.0](LICENSE). Website names and logos shown in the icons and screenshots belong to their owners and aren't covered by this license.

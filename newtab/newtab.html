@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Start Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../panel/panel.css">
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div id="bg" aria-hidden="true"></div>
+
+  <aside id="panel" class="hb-panel" aria-label="Panel"></aside>
+
+  <div id="page">
+    <header class="topbar">
+      <div id="nav" class="nav-pill" role="tablist" aria-label="Speed dial groups"></div>
+      <button id="settingsBtn" class="icon-btn gear" title="Start page settings"></button>
+    </header>
+
+    <main id="main">
+      <form id="search" class="search" role="search" autocomplete="off">
+        <span id="searchIcon" class="search-icon" aria-hidden="true"></span>
+        <input id="q" name="q" type="search" spellcheck="false" aria-label="Search the web or type an address" placeholder="Search the web or type an address">
+      </form>
+
+      <div id="hint"></div>
+      <nav id="crumbs" class="crumbs" aria-label="Folders"></nav>
+      <section id="dial" class="dial" aria-label="Speed dials"></section>
+
+      <section id="widgets" class="widgets" aria-label="Widgets"></section>
+      <div id="widgetsFoot" class="widgets-foot">
+        <button id="addWidget" class="btn ghost add-widget"></button>
+      </div>
+    </main>
+    <div id="view" class="view"></div>
+  </div>
+
+  <aside id="drawer" class="drawer" aria-label="Settings" hidden></aside>
+
+  <script type="module" src="newtab.js"></script>
+</body>
+</html>
