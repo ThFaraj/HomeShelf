@@ -1,4 +1,4 @@
-// Unread Gmail through Google's own inbox feed, using the sign-in already in Chrome.
+// Unread Gmail through Google's own inbox feed, using the sign-in already in the browser.
 
 const FEED = 'https://mail.google.com/mail/u/0/feed/atom';
 const ORIGINS = { origins: ['https://mail.google.com/*'] };

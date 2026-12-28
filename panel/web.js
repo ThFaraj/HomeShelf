@@ -1,5 +1,6 @@
 // Web panels: any site docked in the panel, with its own controls.
-import { BROWSER, h, $, ICONS, faviconFor, imgWithFallback, siteIcon, hostOf, normalizeUrl, showMenu, openDialog, promptDialog, field, toast, uid } from '../shared/ui.js';
+import { BROWSER } from '../shared/browser.js';
+import { h, $, ICONS, faviconFor, imgWithFallback, siteIcon, hostOf, normalizeUrl, showMenu, openDialog, promptDialog, field, toast, uid } from '../shared/ui.js';
 import { allowFraming, canFrame } from '../shared/store.js';
 import { syncMobileRules } from '../shared/frames.js';
 

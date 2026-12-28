@@ -1,5 +1,6 @@
-// Service worker: side panel behaviour, right-click menu items.
-import { upgradeFrameRules, registerFrameScript } from './shared/frames.js';
+// Background script (a service worker in Chrome): side panel behaviour, right-click menu items.
+import { FIREFOX, openSidePanel, readingList } from './shared/browser.js';
+import { upgradeFrameRules, registerFrameScript, tabLeft } from './shared/frames.js';
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
@@ -35,15 +36,23 @@ async function addMenus() {
   chrome.contextMenus.create({ id: 'hb-translate', title: 'Translate selection', contexts: ['selection'] });
 }
 
+// The toolbar button opens the side panel. Chrome does that by itself once told to.
+const panelOnClick = async () => { if (!FIREFOX) await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {}); };
+if (FIREFOX) {
+  chrome.action.onClicked.addListener(() => { chrome.sidebarAction.toggle(); });
+  chrome.tabs.onUpdated.addListener((id, { url }) => { if (url) tabLeft(id, url); });
+  chrome.tabs.onRemoved.addListener((id) => { tabLeft(id); });
+}
+
 async function setup() {
   chrome.tabs.query({}).then(saveIconLinks).catch(() => {});
-  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  await panelOnClick();
   await registerFrameScript().catch((e) => console.warn('Home Cove: frame script', e.message));
   await upgradeFrameRules().catch((e) => console.warn('Home Cove: frame rules', e.message));
   await addMenus();
 }
 chrome.runtime.onInstalled.addListener(setup);
-chrome.runtime.onStartup.addListener(() => chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {}));
+chrome.runtime.onStartup.addListener(panelOnClick);
 
 function flash(tabId, text = '✓') {
   chrome.action.setBadgeBackgroundColor({ color: '#5d8dfb' });
@@ -84,8 +93,8 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   switch (info.menuItemId) {
     case 'hb-note':
     case 'hb-translate': {
-      // open first: sidePanel.open must run while the click still counts as a user gesture
-      if (windowId != null) chrome.sidePanel.open({ windowId }).catch(() => {});
+      // open first: it must run while the click still counts as a user gesture
+      openSidePanel(windowId);
       const text = (info.selectionText || '').trim();
       if (info.menuItemId === 'hb-note') {
         chrome.storage.local.get('notes').then(async ({ notes = [] }) => {
@@ -101,7 +110,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       break;
     }
     case 'hb-web':
-      if (windowId != null) chrome.sidePanel.open({ windowId }).catch(() => {});
+      openSidePanel(windowId);
       chrome.storage.local.set({ panelRequest: { section: 'bookmarks', addWeb: tab?.url || info.pageUrl, ts: Date.now() } });
       break;
     case 'hb-add-page':
@@ -111,8 +120,8 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       addTile(info.linkUrl, info.selectionText || '').then((r) => flash(tab?.id, r === 'exists' ? '=' : r ? '+1' : '!'));
       break;
     case 'hb-reading':
-      if (chrome.readingList && /^https?:/.test(tab?.url || '')) {
-        chrome.readingList.addEntry({ url: tab.url, title: tab.title || tab.url, hasBeenRead: false })
+      if (readingList && /^https?:/.test(tab?.url || '')) {
+        readingList.addEntry({ url: tab.url, title: tab.title || tab.url, hasBeenRead: false })
           .then(() => flash(tab.id), () => flash(tab.id, '='));
       }
       break;

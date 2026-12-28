@@ -2,11 +2,12 @@
 
 **A cozy home for your favorite sites.**
 
-A start page and side panel for Chrome and Brave (including Brave Origin).
+A start page and side panel for Chrome, Brave (including Brave Origin) and Firefox.
 
 ## What's new in 2.1.3
 
 - **Your own number keys**: choose which shortcut each number from `1` to `9` opens, wherever it sits on the page. Right-click a shortcut → *Number key…*, or set all nine in settings → *Choose number keys…*. Numbers do nothing until you assign them.
+- **Firefox**: Home Cove now runs in Firefox 148 and later. See [Install in Firefox](#install-in-firefox).
 
 ## What's new in 2.1.0
 
@@ -35,6 +36,20 @@ The same folder works in both browsers, so there is nothing separate to download
 - If Brave's own page still opens in new tabs, open Brave's settings and search for **New tab page shows**.
 - Brave has its own sidebar. If you see two, open Brave's settings, search for **Show Sidebar** and choose **Never**.
 - Brave has no built-in translator for extensions, so the Translate panel sends text to the online service (MyMemory).
+
+### Install in Firefox
+
+Firefox needs its own package, `home-cove-<version>-firefox.zip`. Run `store/build.sh` to make it in the `store` folder.
+
+Firefox only keeps add-ons that Mozilla has signed. To try the package without that, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the zip. It is removed when Firefox closes, so export a backup first.
+
+What is different in Firefox:
+
+- The panel opens in Firefox's sidebar, from the toolbar icon or `Alt+Shift+P`.
+- **Reading List** is Home Cove's own list, because Firefox has none. It is included in backups.
+- History and bookmarks show a letter for sites whose icon Firefox doesn't share with extensions.
+- Translate uses the online service (MyMemory) when Firefox has no translator for extensions.
+- There is no button to open Firefox's own history window.
 
 ### After changing or updating the files
 
@@ -82,7 +97,7 @@ This folder holds only the extension. Your shortcuts, cells, notes, tasks and si
 
 Settings → *Import a bookmarks file…* and choose an exported bookmarks file, or the `Bookmarks` file from a Chromium-based browser's profile folder. Pick the folders you want. They can become new groups, new cells in the open group, or be sorted into its cells by type of site.
 
-To use the bookmarks already in your browser, choose *Import a Chrome bookmarks folder…*, or *Fill cells from bookmarks…* under **Cells**. Sites the group already has are skipped, and *Undo* takes an import back.
+To use the bookmarks already in your browser, choose *Import a Chrome bookmarks folder…* (named after your browser), or *Fill cells from bookmarks…* under **Cells**. Sites the group already has are skipped, and *Undo* takes an import back.
 
 ## Sidebar
 
@@ -98,7 +113,7 @@ The bar holds Bookmarks, Downloads, History, Notes, Translate, Windows & Tabs, R
 - Drag buttons to reorder them.
 - **Dividers**: right-click a button → *Add divider above*, or use *Add divider* in *Customize sidebar*. Drag a divider to move it; right-click it to remove it.
 - Each website has back, forward, reload, mobile/desktop view, zoom, mute and periodic reload.
-- On other websites the same panel opens in Chrome's side panel, from the toolbar icon or `Alt+Shift+P`.
+- On other websites the same panel opens in the browser's side panel, from the toolbar icon or `Alt+Shift+P`.
 
 Some sites and most sign-in pages won't work inside the sidebar. To show a site there, Home Cove removes the framing and content-security headers it sends, only for that site and only inside Home Cove.
 
@@ -108,7 +123,7 @@ Some sites and most sign-in pages won't work inside the sidebar. To show a site 
 - Currency: fawazahmed0 exchange-api (no account needed)
 - Mail: Gmail's own unread feed, using the account you're signed in to
 - Daily background: picsum.photos (Unsplash photos)
-- Site logos: a few are bundled in `icons/sites`; the rest come from Google's favicon service by default, then from the site itself; switch to "Chrome only" in settings for fully private icons.
+- Site logos: a few are bundled in `icons/sites`; the rest come from Google's favicon service by default, then from the site itself; switch to "Chrome only" (or your browser's name) in settings for fully private icons.
 
 Everything you set up is stored locally in the browser. Use *Export backup* to keep a copy.
 

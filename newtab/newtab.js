@@ -1,5 +1,6 @@
+import { BROWSER, FIREFOX, noSeparators, readingList } from '../shared/browser.js';
 import {
-  BROWSER, h, $, $$, uid, ICONS, debounce, faviconFor, imgWithFallback, siteIcon, letterIcon, hostOf, normalizeUrl, looksLikeUrl,
+  h, $, $$, uid, ICONS, debounce, faviconFor, imgWithFallback, siteIcon, letterIcon, hostOf, normalizeUrl, looksLikeUrl,
   showMenu, menuFromButton, openDialog, confirmDialog, promptDialog, field, select, toggle, toast, setIconSource, openUrl,
 } from '../shared/ui.js';
 import {
@@ -232,7 +233,7 @@ $('#search').addEventListener('submit', (e) => {
   const byNick = allTiles().find((t) => t.nick && t.nick.toLowerCase() === q.toLowerCase());
   if (byNick) { location.assign(byNick.url); return; }
   if (looksLikeUrl(q)) { location.assign(normalizeUrl(q)); return; }
-  // Chrome's Search API uses whichever search engine is set in the browser.
+  // The Search API uses whichever search engine is set in the browser.
   chrome.search.query({ text: q, disposition: 'CURRENT_TAB' }).catch((err) => toast(`Search failed: ${err.message}`));
 });
 
@@ -1222,8 +1223,8 @@ function buildDrawer() {
       panelBar,
       h('div', { class: 'tip' }, 'Press ', h('kbd', {}, 'F4'), ' to show or hide the panel here. On other websites, open it from the Home Cove toolbar icon or with ', h('kbd', {}, 'Alt'), '+', h('kbd', {}, 'Shift'), '+', h('kbd', {}, 'P'), '.'),
       h('div', { class: 'set-stack' }, h('div', { class: 'row' },
-        h('button', { class: 'btn sm ghost', onclick: () => chrome.tabs.create({ url: 'chrome://settings/appearance' }) }, 'Browser panel side…'),
-        h('button', { class: 'btn sm ghost', onclick: () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }) }, 'Shortcut…'))),
+        FIREFOX ? null : h('button', { class: 'btn sm ghost', onclick: () => chrome.tabs.create({ url: 'chrome://settings/appearance' }) }, 'Browser panel side…'),
+        h('button', { class: 'btn sm ghost', onclick: () => (FIREFOX ? chrome.commands.openShortcutSettings() : chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })) }, 'Shortcut…'))),
 
       h('h3', {}, 'Import & backup'),
       h('div', { class: 'btn-col' },
@@ -1391,7 +1392,7 @@ async function importFromChromeFolder(into) {
   const folders = [];
   const walk = (n, path) => {
     if (n.url) return;
-    const links = (n.children || []).filter((c) => c.url).map((c) => ({ title: c.title || hostOf(c.url), url: c.url }));
+    const links = noSeparators(n.children).filter((c) => c.url).map((c) => ({ title: c.title || hostOf(c.url), url: c.url }));
     if (links.length) folders.push({ name: n.title || 'Bookmarks', path: path.join(' › '), speedDial: false, links });
     (n.children || []).forEach((c) => walk(c, n.title ? [...path, n.title] : path));
   };
@@ -1452,9 +1453,9 @@ chrome.storage.onChanged.addListener((ch, area) => {
 
 const bmChanged = debounce(() => rerenderWidgetsWatching('bookmarks'), 300);
 ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered'].forEach((ev) => chrome.bookmarks[ev]?.addListener(bmChanged));
-if (chrome.readingList) {
+if (readingList) {
   const rlChanged = debounce(() => rerenderWidgetsWatching('readingList'), 300);
-  ['onEntryAdded', 'onEntryRemoved', 'onEntryUpdated'].forEach((ev) => chrome.readingList[ev]?.addListener(rlChanged));
+  ['onEntryAdded', 'onEntryRemoved', 'onEntryUpdated'].forEach((ev) => readingList[ev]?.addListener(rlChanged));
 }
 const dlChanged = debounce(() => rerenderWidgetsWatching('downloads'), 500);
 chrome.downloads.onCreated.addListener(dlChanged);

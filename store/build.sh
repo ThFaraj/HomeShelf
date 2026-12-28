@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Builds the Chrome Web Store package: store/home-cove-<version>.zip
+# Builds the store packages: store/home-cove-<version>.zip (Chrome, Brave) and store/home-cove-<version>-firefox.zip
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cp -r LICENSE manifest.json background.js shared newtab sidepanel panel icons "$tmp/"
-out="$PWD/store/home-cove-$version.zip"; rm -f "$out"
-(cd "$tmp" && zip -qrX "$out" .)
-echo "$out"
+pack() { rm -f "$1"; (cd "$tmp" && zip -qrX "$1" .); echo "$1"; }
+pack "$PWD/store/home-cove-$version.zip"
+python3 store/firefox-manifest.py manifest.json > "$tmp/manifest.json"
+pack "$PWD/store/home-cove-$version-firefox.zip"
