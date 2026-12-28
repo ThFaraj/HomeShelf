@@ -2,7 +2,7 @@
 
 **A cozy home for your favorite sites.**
 
-A start page and side panel for Chrome, Brave (including Brave Origin) and Firefox.
+A start page and side panel for Chrome, Brave (including Brave Origin) and Firefox, with an early version for [Ladybird](#install-in-ladybird).
 
 ## What's new in 2.1.3
 
@@ -51,11 +51,27 @@ What is different in Firefox:
 - Translate uses the online service (MyMemory) when Firefox has no translator for extensions.
 - There is no button to open Firefox's own history window.
 
+### Install in Ladybird
+
+Ladybird's extension support is new, so this is an early version, tried on Ladybird 2026.52.1 on Linux.
+
+1. Download the zip whose name ends in `-ladybird` from [Releases](https://github.com/ThFaraj/HomeShelf/releases), or run `store/build.sh` to make it. Don't unzip it.
+2. The package isn't signed by Mozilla, so turn on **Allow unsigned extensions** in Ladybird's Advanced settings. This turns off a safety check for all extensions.
+3. Open `about:extensions`, install the zip from there, then open a new tab.
+
+The notes for Firefox above apply here too. These don't work yet, because Ladybird 2026.52.1 lacks the extension features for them:
+
+- Adding, editing or deleting bookmarks, and deleting history
+- Pausing, opening or deleting downloads
+- Opening websites in the sidebar if they block being embedded
+
+Top Sites is worked out from your history. The Ladybird package is the Firefox one with the files in the `ladybird` folder on top. When you change `shared/browser.js` or `shared/frames.js`, make the same change in the copies there.
+
 ### After changing or updating the files
 
 In Chrome or Brave, open `chrome://extensions`, press the reload button on HomeShelf, then open a new tab. Your shortcuts and settings stay.
 
-In Firefox, run `store/build.sh` again and load the new zip the same way as before.
+In Firefox or Ladybird, run `store/build.sh` again and load the new zip the same way as before.
 
 ## Choose your layout
 
