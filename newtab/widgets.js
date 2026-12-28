@@ -1,8 +1,9 @@
 // Dashboard widgets for the start page.
 import { hijriRegion, zoneCity } from '../shared/region.js';
 import {
-  BROWSER, h, ICONS, WEATHER_ICONS, faviconFor, browserFavicon, imgWithFallback, hostOf, timeAgo, formatBytes, openUrl, toast,
+  h, ICONS, WEATHER_ICONS, faviconFor, imgWithFallback, hostOf, timeAgo, formatBytes, openUrl, toast,
 } from '../shared/ui.js';
+import { BROWSER, BM_ROOT, BM_BAR, bookmarkFolder, noSeparators, browserFavicon, readingList as browserReadingList } from '../shared/browser.js';
 import { cacheGet, cacheSet, getNotes, addNote, noteTitle, requestOrigin, allowFraming, getList, setList } from '../shared/store.js';
 import { dayKey, eventsOn, eventDialog } from '../shared/calendar.js';
 import { mailAllowed, allowMail, unreadMail } from '../shared/mail.js';
@@ -579,15 +580,15 @@ const bookmarks = {
   name: 'Bookmarks',
   icon: 'bookmark',
   desc: 'Browse a bookmarks folder.',
-  defaults: () => ({ folderId: '1' }),
+  defaults: () => ({ folderId: BM_BAR }),
   fields: () => [{ key: 'folderId', label: 'Folder', type: 'select', options: bookmarkFolderOptions }],
   watch: ['bookmarks'],
   async render(body, w, ctx) {
-    const rootId = w.config.folderId || '1';
+    const rootId = bookmarkFolder(w.config.folderId);
     const path = [];
     const draw = async (id) => {
       let nodes, folder;
-      try { [folder] = await chrome.bookmarks.get(id); nodes = await chrome.bookmarks.getChildren(id); } catch {
+      try { [folder] = await chrome.bookmarks.get(id); nodes = noSeparators(await chrome.bookmarks.getChildren(id)); } catch {
         body.replaceChildren(errorBox('That folder no longer exists. Pick another in settings.')); return;
       }
       const crumbs = path.length ? h('div', { class: 'w-crumbs' },
@@ -606,7 +607,7 @@ async function bookmarkFolderOptions() {
   const tree = await chrome.bookmarks.getTree();
   const out = [];
   const walk = (n, depth) => {
-    if (!n.url && n.id !== '0') out.push([n.id, `${' '.repeat(depth - 1)}${n.title || 'Untitled'}`]);
+    if (!n.url && n.id !== BM_ROOT) out.push([n.id, `${' '.repeat(depth - 1)}${n.title || 'Untitled'}`]);
     (n.children || []).forEach((c) => !c.url && walk(c, depth + 1));
   };
   walk(tree[0], 0);
@@ -625,11 +626,11 @@ const readingList = {
   watch: ['readingList'],
   async render(body, w, ctx) {
     const c = { ...this.defaults(), ...w.config };
-    if (!chrome.readingList) { body.replaceChildren(errorBox(`Reading List needs a newer version of ${BROWSER}.`)); return; }
-    const items = (await chrome.readingList.query({ hasBeenRead: false })).sort((a, b) => b.creationTime - a.creationTime).slice(0, c.count);
+    if (!browserReadingList) { body.replaceChildren(errorBox(`Reading List needs a newer version of ${BROWSER}.`)); return; }
+    const items = (await browserReadingList.query({ hasBeenRead: false })).sort((a, b) => b.creationTime - a.creationTime).slice(0, c.count);
     body.replaceChildren(items.length ? h('div', { class: 'w-list' }, items.map((it) => h('a', {
       class: 'w-row', href: it.url, title: it.url,
-      onclick: (e) => { chrome.readingList.updateEntry({ url: it.url, hasBeenRead: true }); linkClick(e, it.url, ctx); },
+      onclick: (e) => { browserReadingList.updateEntry({ url: it.url, hasBeenRead: true }); linkClick(e, it.url, ctx); },
     }, imgWithFallback(faviconFor(it.url, 32), it.title, it.url), h('span', { class: 't' }, it.title || it.url), h('span', { class: 'm' }, hostOf(it.url))))) : h('div', { class: 'empty' }, 'All caught up.'),
     h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '6px' } }, h('button', { class: 'btn sm ghost', onclick: () => ctx.openPanel('reading') }, 'Open Reading List')));
   },
@@ -646,7 +647,7 @@ const history = {
   fields: () => [{ key: 'count', label: 'Items to show', type: 'number', min: 1, max: 50 }],
   async render(body, w, ctx) {
     const c = { ...this.defaults(), ...w.config };
-    const own = `chrome-extension://${chrome.runtime.id}/`;
+    const own = chrome.runtime.getURL('');
     const items = (await chrome.history.search({ text: '', maxResults: c.count + 10, startTime: 0 })).filter((it) => !it.url.startsWith(own)).slice(0, c.count);
     body.replaceChildren(items.length ? h('div', { class: 'w-list' }, items.map((it) => h('a', {
       class: 'w-row', href: it.url, title: it.url, onclick: (e) => linkClick(e, it.url, ctx),

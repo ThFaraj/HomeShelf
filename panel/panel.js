@@ -1,13 +1,17 @@
 // The panel. The same code runs in three places:
-//   page: docked inside the start page    side: Chrome's side panel    full: one section as a whole page
+//   page: docked inside the start page    side: the browser's side panel    full: one section as a whole page
+import {
+  BROWSER, FIREFOX, BM_ROOT, BM_BAR, BM_OTHER, noSeparators, readingList, loadLocalIcons, browserFavicon,
+} from '../shared/browser.js';
 import { otherLanguage } from '../shared/region.js';
 import {
-  BROWSER, h, $, ICONS, debounce, faviconFor, browserFavicon, imgWithFallback, siteIcon, hostOf, timeAgo, formatBytes, dayLabel,
+  h, $, ICONS, debounce, faviconFor, imgWithFallback, siteIcon, hostOf, timeAgo, formatBytes, dayLabel,
   showMenu, openDialog, confirmDialog, promptDialog, field, select, toggle, toast, openUrl, normalizeUrl, setIconSource, setIconLinks,
 } from '../shared/ui.js';
 import {
   getNotes, saveNotes, addNote, noteTitle, DEFAULT_SETTINGS, DEFAULT_BAR, DEFAULT_BAR_ORDER, getBar, saveBar, normalizeBar, stableJson,
 } from '../shared/store.js';
+import { syncTabRules } from '../shared/frames.js';
 import { createWebPanels } from './web.js';
 import { registerExtraPanels } from './extra.js';
 
@@ -375,7 +379,7 @@ export async function show(id, extra = {}) {
 // ======================================================================
 // Bookmarks
 // ======================================================================
-async function bookmarkDialog({ node = null, url = '', title = '', parentId = '1' } = {}) {
+async function bookmarkDialog({ node = null, url = '', title = '', parentId = BM_BAR } = {}) {
   const isFolder = node && !node.url;
   const titleIn = h('input', { class: 'input', value: node ? node.title : title });
   const urlIn = h('input', { class: 'input', value: node ? node.url || '' : url, spellcheck: 'false' });
@@ -383,7 +387,7 @@ async function bookmarkDialog({ node = null, url = '', title = '', parentId = '1
   const opts = [];
   const walk = (n, depth) => {
     if (n.url) return;
-    if (n.id !== '0' && n.id !== node?.id) opts.push([n.id, `${' '.repeat(Math.max(0, depth - 1))}${n.title}`]);
+    if (n.id !== BM_ROOT && n.id !== node?.id) opts.push([n.id, `${' '.repeat(Math.max(0, depth - 1))}${n.title}`]);
     if (n.id !== node?.id) (n.children || []).forEach((c) => walk(c, depth + 1));
   };
   walk(tree[0], 0);
@@ -413,7 +417,7 @@ const PANELS = {};
 PANELS.bookmarks = async () => {
   let query = '';
   let exp;
-  try { exp = new Set(JSON.parse(localStorage.getItem('bm-expanded') || '["1"]')); } catch { exp = new Set(['1']); }
+  try { exp = new Set(JSON.parse(localStorage.getItem('bm-expanded') || 'null') || [BM_BAR]); } catch { exp = new Set([BM_BAR]); }
   const saveExp = () => { try { localStorage.setItem('bm-expanded', JSON.stringify([...exp])); } catch { /* ignore */ } };
   let dragId = null;
   const sort = storedSort('bm-sort', ['manual', 1]);
@@ -428,14 +432,14 @@ PANELS.bookmarks = async () => {
   view.actions(
     iconBtn(host === 'side' ? 'star' : 'plus', host === 'side' ? 'Bookmark this page' : 'Add bookmark', async () => {
       const tab = await activeTab();
-      if (!tab) { bookmarkDialog({ parentId: '1' }); return; }
+      if (!tab) { bookmarkDialog({ parentId: BM_BAR }); return; }
       const existing = await chrome.bookmarks.search({ url: tab.url }).catch(() => []);
       if (existing.length) { bookmarkDialog({ node: existing[0] }); return; }
-      bookmarkDialog({ url: tab.url, title: tab.title, parentId: '1' });
+      bookmarkDialog({ url: tab.url, title: tab.title, parentId: BM_BAR });
     }),
     iconBtn('folder', 'New folder', async () => {
       const name = await promptDialog('New folder', 'Name', '', { okLabel: 'Create' });
-      if (name) await chrome.bookmarks.create({ parentId: '1', title: name });
+      if (name) await chrome.bookmarks.create({ parentId: BM_BAR, title: name });
     }),
     sortButton([['manual', 'Manually'], ['title', 'Title'], ['url', 'Address'], ['added', 'Date added']], sort.get, (...v) => { sort.set(...v); draw(); }),
   );
@@ -446,7 +450,7 @@ PANELS.bookmarks = async () => {
     const isFolder = !n.url;
     const open = exp.has(n.id);
     const row = h('div', {
-      class: 'row-item', draggable: n.parentId !== '0' ? 'true' : null, tabindex: '0', title: n.url || n.title,
+      class: 'row-item', draggable: n.parentId !== BM_ROOT ? 'true' : null, tabindex: '0', title: n.url || n.title,
       style: { paddingInlineStart: `${8 + depth * 14}px` },
     },
     isFolder ? h('span', { class: 'chev' + (open ? ' open' : ''), html: ICONS.chevron }) : h('span', { class: 'chev none' }),
@@ -460,13 +464,13 @@ PANELS.bookmarks = async () => {
     row.addEventListener('contextmenu', async (e) => {
       e.preventDefault();
       if (isFolder) {
-        const kids = (await chrome.bookmarks.getChildren(n.id)).filter((c) => c.url);
+        const kids = noSeparators(await chrome.bookmarks.getChildren(n.id)).filter((c) => c.url);
         showMenu(e.clientX, e.clientY, [
           { label: `Open all (${kids.length})`, icon: ICONS.external, disabled: !kids.length, onClick: () => kids.forEach((k) => chrome.tabs.create({ url: k.url, active: false })) },
           { label: 'New folder inside…', icon: ICONS.folder, onClick: async () => { const t = await promptDialog('New folder', 'Name', '', { okLabel: 'Create' }); if (t) { await chrome.bookmarks.create({ parentId: n.id, title: t }); exp.add(n.id); saveExp(); } } },
-          n.parentId !== '0' ? { label: 'Rename / move…', icon: ICONS.edit, onClick: () => bookmarkDialog({ node: n }) } : null,
-          n.parentId !== '0' ? 'sep' : null,
-          n.parentId !== '0' ? { label: 'Delete folder', icon: ICONS.trash, danger: true, onClick: async () => {
+          n.parentId !== BM_ROOT ? { label: 'Rename / move…', icon: ICONS.edit, onClick: () => bookmarkDialog({ node: n }) } : null,
+          n.parentId !== BM_ROOT ? 'sep' : null,
+          n.parentId !== BM_ROOT ? { label: 'Delete folder', icon: ICONS.trash, danger: true, onClick: async () => {
             const count = (await chrome.bookmarks.getSubTree(n.id))[0].children?.length || 0;
             if (count && !(await confirmDialog(`Delete “${n.title}”?`, 'The folder and everything in it will be deleted.'))) return;
             chrome.bookmarks.removeTree(n.id);
@@ -506,8 +510,11 @@ PANELS.bookmarks = async () => {
       clearMarks();
       try {
         if (into) { await chrome.bookmarks.move(dragId, { parentId: n.id }); exp.add(n.id); saveExp(); }
-        else if (n.parentId !== '0') {
-          await chrome.bookmarks.move(dragId, { parentId: n.parentId, index: n.index });
+        else if (n.parentId !== BM_ROOT) {
+          // Firefox counts places without the moved bookmark, Chrome with it
+          const [from] = FIREFOX ? await chrome.bookmarks.get(dragId) : [];
+          const index = from?.parentId === n.parentId && from.index < n.index ? n.index - 1 : n.index;
+          await chrome.bookmarks.move(dragId, { parentId: n.parentId, index });
         }
       } catch (err) { toast(err.message); }
     });
@@ -517,7 +524,7 @@ PANELS.bookmarks = async () => {
 
   async function draw() {
     if (query) {
-      const res = (await chrome.bookmarks.search(query)).filter((n) => n.url).slice(0, 200);
+      const res = noSeparators(await chrome.bookmarks.search(query)).filter((n) => n.url).slice(0, 200);
       content.replaceChildren(res.length ? h('div', {}, res.map((n) => {
         const r = bmRow(n, 0);
         r.querySelector('.chev')?.remove();
@@ -529,7 +536,7 @@ PANELS.bookmarks = async () => {
     const [root] = await chrome.bookmarks.getTree();
     const frag = h('div');
     const walk = (nodes, depth) => {
-      for (const n of nodes) {
+      for (const n of noSeparators(nodes)) {
         frag.append(bmRow(n, depth));
         if (!n.url && exp.has(n.id)) {
           if (n.children?.length) walk(sorted(n.children), depth + 1);
@@ -537,7 +544,7 @@ PANELS.bookmarks = async () => {
         }
       }
     };
-    walk(root.children.filter((c) => c.children?.length || c.id === '1' || c.id === '2'), 0);
+    walk(root.children.filter((c) => c.children?.length || c.id === BM_BAR || c.id === BM_OTHER), 0);
     const st = content.scrollTop;
     content.replaceChildren(frag);
     content.scrollTop = st;
@@ -554,7 +561,7 @@ PANELS.bookmarks = async () => {
 // ======================================================================
 PANELS.reading = async () => {
   const content = view.content();
-  if (!chrome.readingList) { content.replaceChildren(h('div', { class: 'empty' }, `Reading List needs a newer version of ${BROWSER}.`)); return null; }
+  if (!readingList) { content.replaceChildren(h('div', { class: 'empty' }, `Reading List needs a newer version of ${BROWSER}.`)); return null; }
   let showRead = localStorage.getItem('rl-show-read') === '1';
   view.actions(iconBtn('plus', host === 'side' ? 'Add this page' : 'Add a page', async () => {
     let tab = await activeTab();
@@ -564,7 +571,7 @@ PANELS.reading = async () => {
       tab = { url, title: hostOf(url) };
     }
     if (!/^https?:/.test(tab.url)) { toast('This page can’t be added'); return; }
-    try { await chrome.readingList.addEntry({ title: tab.title || tab.url, url: tab.url, hasBeenRead: false }); toast('Added to Reading List'); } catch (e) { toast(/exists/i.test(e.message) ? 'Already in your Reading List' : e.message); }
+    try { await readingList.addEntry({ title: tab.title || tab.url, url: tab.url, hasBeenRead: false }); toast('Added to Reading List'); } catch (e) { toast(/exists/i.test(e.message) ? 'Already in your Reading List' : e.message); }
   }));
 
   function row(it) {
@@ -573,26 +580,26 @@ PANELS.reading = async () => {
       h('span', { class: 't' }, it.title || it.url, h('small', {}, `${hostOf(it.url)} · ${timeAgo(it.creationTime)}`)),
       h('span', { class: 'acts' },
         iconBtn(it.hasBeenRead ? 'refresh' : 'check', it.hasBeenRead ? 'Mark as unread' : 'Mark as read', (e) => {
-          e.stopPropagation(); chrome.readingList.updateEntry({ url: it.url, hasBeenRead: !it.hasBeenRead });
+          e.stopPropagation(); readingList.updateEntry({ url: it.url, hasBeenRead: !it.hasBeenRead });
         }),
-        iconBtn('trash', 'Remove', (e) => { e.stopPropagation(); chrome.readingList.removeEntry({ url: it.url }); })));
-    r.addEventListener('click', (e) => { openUrl(it.url, e); if (!it.hasBeenRead) chrome.readingList.updateEntry({ url: it.url, hasBeenRead: true }); });
+        iconBtn('trash', 'Remove', (e) => { e.stopPropagation(); readingList.removeEntry({ url: it.url }); })));
+    r.addEventListener('click', (e) => { openUrl(it.url, e); if (!it.hasBeenRead) readingList.updateEntry({ url: it.url, hasBeenRead: true }); });
     middleClickOpen(r, it.url);
     r.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       showMenu(e.clientX, e.clientY, [
         { label: 'Open in new tab', icon: ICONS.newTab, onClick: () => chrome.tabs.create({ url: it.url }) },
-        { label: it.hasBeenRead ? 'Mark as unread' : 'Mark as read', icon: ICONS.check, onClick: () => chrome.readingList.updateEntry({ url: it.url, hasBeenRead: !it.hasBeenRead }) },
+        { label: it.hasBeenRead ? 'Mark as unread' : 'Mark as read', icon: ICONS.check, onClick: () => readingList.updateEntry({ url: it.url, hasBeenRead: !it.hasBeenRead }) },
         { label: 'Copy address', icon: ICONS.copy, onClick: () => navigator.clipboard.writeText(it.url) },
         'sep',
-        { label: 'Remove', icon: ICONS.trash, danger: true, onClick: () => chrome.readingList.removeEntry({ url: it.url }) },
+        { label: 'Remove', icon: ICONS.trash, danger: true, onClick: () => readingList.removeEntry({ url: it.url }) },
       ]);
     });
     return r;
   }
 
   async function draw() {
-    const all = (await chrome.readingList.query({})).sort((a, b) => b.creationTime - a.creationTime);
+    const all = (await readingList.query({})).sort((a, b) => b.creationTime - a.creationTime);
     const unread = all.filter((i) => !i.hasBeenRead), read = all.filter((i) => i.hasBeenRead);
     content.replaceChildren(...[
       h('div', { class: 'section-label' }, `Unread · ${unread.length}`),
@@ -604,9 +611,9 @@ PANELS.reading = async () => {
   }
   const redraw = debounce(draw, 120);
   const evs = ['onEntryAdded', 'onEntryRemoved', 'onEntryUpdated'];
-  evs.forEach((ev) => chrome.readingList[ev]?.addListener(redraw));
+  evs.forEach((ev) => readingList[ev]?.addListener(redraw));
   await draw();
-  return () => evs.forEach((ev) => chrome.readingList[ev]?.removeListener(redraw));
+  return () => evs.forEach((ev) => readingList[ev]?.removeListener(redraw));
 };
 
 // ======================================================================
@@ -730,7 +737,8 @@ PANELS.history = async () => {
   let days = 7;
   const content = view.content();
   view.toolbar(searchBox('Search history', (q) => { query = q; draw(); }));
-  view.actions(iconBtn('external', 'Open full history', () => chrome.tabs.create({ url: 'chrome://history' })));
+  // Firefox doesn't let extensions open its history window
+  if (!FIREFOX) view.actions(iconBtn('external', 'Open full history', () => chrome.tabs.create({ url: 'chrome://history' })));
 
   function row(it) {
     const r = h('div', { class: 'row-item', title: it.url, tabindex: '0' },
@@ -755,7 +763,7 @@ PANELS.history = async () => {
   }
 
   async function draw() {
-    const own = `chrome-extension://${chrome.runtime.id}/`;
+    const own = chrome.runtime.getURL('');
     const items = (await chrome.history.search({ text: query, startTime: query ? 0 : Date.now() - days * 86400e3, maxResults: query ? 300 : 500 }))
       .filter((it) => !it.url.startsWith(own));
     items.sort((a, b) => b.lastVisitTime - a.lastVisitTime);
@@ -920,7 +928,7 @@ async function detectLang(text) {
 const translators = new Map();
 const pendingModels = new Map();
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-// Uses Chrome's built-in translator when its language pack is already on the device.
+// Uses the browser's built-in translator when its language pack is already on the device.
 // If the pack still needs downloading, the download starts in the background and this
 // request falls back to the online service, so the user never waits on a download.
 async function translateOnDevice(text, src, dst, onProgress) {
@@ -1000,7 +1008,7 @@ PANELS.translate = async ({ text: incoming } = {}) => {
       let result, engine;
       try {
         result = await translateOnDevice(text, src, dst);
-        engine = 'on-device (Chrome)';
+        engine = `on-device (${BROWSER})`;
       } catch (e) {
         result = await translateOnline(text, src, dst);
         engine = e.message === 'downloading' ? 'online (MyMemory) · on-device model downloading for next time' : 'online (MyMemory)';
@@ -1069,7 +1077,7 @@ PANELS.window = async () => {
         { label: 'Reload', icon: ICONS.refresh, onClick: () => chrome.tabs.reload(t.id) },
         { label: 'Move to new window', icon: ICONS.window, onClick: () => chrome.windows.create({ tabId: t.id }) },
         { label: 'Bookmark', icon: ICONS.bookmark, disabled: !/^https?:/.test(t.url), onClick: () => bookmarkDialog({ url: t.url, title: t.title }) },
-        { label: 'Add to Reading List', icon: ICONS.reading, disabled: !chrome.readingList || !/^https?:/.test(t.url), onClick: () => chrome.readingList.addEntry({ url: t.url, title: t.title, hasBeenRead: false }).then(() => toast('Added'), (er) => toast(er.message)) },
+        { label: 'Add to Reading List', icon: ICONS.reading, disabled: !readingList || !/^https?:/.test(t.url), onClick: () => readingList.addEntry({ url: t.url, title: t.title, hasBeenRead: false }).then(() => toast('Added'), (er) => toast(er.message)) },
         'sep',
         { label: 'Close tabs below', icon: ICONS.close, onClick: async () => { const ts = await chrome.tabs.query({ windowId: t.windowId }); chrome.tabs.remove(ts.filter((x) => x.index > t.index && !x.pinned).map((x) => x.id)); } },
         { label: 'Close other tabs', icon: ICONS.close, onClick: async () => { const ts = await chrome.tabs.query({ windowId: t.windowId }); chrome.tabs.remove(ts.filter((x) => x.id !== t.id && !x.pinned).map((x) => x.id)); } },
@@ -1095,7 +1103,7 @@ PANELS.window = async () => {
   // Extra lists: duplicates, inactive tabs and recently closed
   async function tabGroupsBelow(wins) {
     const all = wins.flatMap((w) => w.tabs);
-    const byUrl = Map.groupBy(all.filter((t) => t.url && !/^chrome:/.test(t.url)), (t) => t.url);
+    const byUrl = Map.groupBy(all.filter((t) => t.url && !/^(chrome|about|moz-extension):/.test(t.url)), (t) => t.url);
     const dupes = [...byUrl.values()].filter((l) => l.length > 1);
     const stale = all.filter((t) => !t.active && !t.pinned && t.lastAccessed && Date.now() - t.lastAccessed > 21 * 86400e3);
     const closed = await chrome.sessions.getRecentlyClosed({ maxResults: 15 }).catch(() => []);
@@ -1115,7 +1123,7 @@ PANELS.window = async () => {
       const label = c.window ? `Window with ${c.window.tabs?.length || 0} tabs` : t.title || t.url;
       return h('div', { class: 'row-item', tabindex: '0', title: t.url || '', onclick: () => chrome.sessions.restore((c.tab || c.window).sessionId) },
         c.window ? ico('window') : imgWithFallback(browserFavicon(t.url || 'about:blank', 32), t.title, t.url), h('span', { class: 't' }, label),
-        h('span', { class: 'm' }, timeAgo(c.lastModified * 1000)));
+        h('span', { class: 'm' }, timeAgo(FIREFOX ? c.lastModified : c.lastModified * 1000)));
     }));
     return out;
   }
@@ -1234,6 +1242,7 @@ export async function initPanel(root, { host: where = 'side', section, ...rest }
 
   try { myWindowId = (await chrome.windows.getCurrent()).id; } catch { /* ignore */ }
   const { panelRequest, panelSection, settings, iconLinks } = await chrome.storage.local.get(['panelRequest', 'panelSection', 'settings', 'iconLinks']);
+  await Promise.all([loadLocalIcons(), syncTabRules().catch((e) => console.warn('Home Cove: frame rules', e.message))]);
   bar = await getBar();
   lastBarJson = stableJson(bar);
   document.documentElement.style.setProperty('--accent', settings?.accent || DEFAULT_SETTINGS.accent);
