@@ -1,6 +1,8 @@
 # Home Cove privacy policy
 
-Last updated: December 25, 2026
+Last updated: December 28, 2026
+
+This policy covers Home Cove for Chrome, Brave and Firefox.
 
 Home Cove has no account, no ads and no analytics. Its developer does not receive your data.
 
@@ -12,22 +14,40 @@ A backup file is created only when you export one. It holds your personal data, 
 ## What is sent to other services
 These services receive the request described below, along with your IP address, as with any website.
 
-| Feature | Service | What is sent |
-|---|---|---|
-| Site icons | Google by default, or DuckDuckGo if you choose it. The site itself may also be asked. | The address of the site whose icon is shown. Home Cove also saves the icon link used by each site you add, and may load the icon from there. Choose the browser-only option in settings to use your browser's own icons. |
-| Weather | Open-Meteo | The city you search for and its coordinates. Until you choose one, Home Cove uses the city your browser's time zone is named after. |
-| Currency | jsDelivr and currency-api.pages.dev | The currency and date requested |
-| Translation | MyMemory, when the browser's built-in translator isn't available | The text you translate and the languages |
-| Daily background | Lorem Picsum, if you turn it on | A request for the day's picture |
-| Search | The search engine set in your browser | What you search for |
-| Mail | Google, if you connect Gmail | A request for your unread mail, using your existing sign-in. A copy of the unread list is kept in your browser. |
-| Feeds, docked websites and webpage widgets | The sites you add | A normal visit to that site |
+- **Site icons**
+  - Service: Google by default, or DuckDuckGo if you choose it. The site itself may also be asked.
+  - What is sent: The address of the site whose icon is shown. Home Cove also saves the icon link used by each site you add, and may load the icon from there. Choose the browser-only option in settings to use only icons your browser already has.
+- **Weather**
+  - Service: Open-Meteo.
+  - What is sent: The city you search for and its coordinates. Until you choose one, Home Cove uses the city your browser's time zone is named after.
+- **Currency**
+  - Service: jsDelivr and currency-api.pages.dev.
+  - What is sent: The currency and date requested.
+- **Translation**
+  - Service: MyMemory, when the browser's built-in translator isn't available.
+  - What is sent: The text you translate and the languages.
+- **Daily background**
+  - Service: Lorem Picsum, if you turn it on.
+  - What is sent: A request for the day's picture.
+- **Search**
+  - Service: The search engine set in your browser.
+  - What is sent: What you search for.
+- **Mail**
+  - Service: Google, if you connect Gmail.
+  - What is sent: A request for your unread mail, using your existing sign-in. A copy of the unread list is kept in your browser.
+- **Feeds, docked websites and webpage widgets**
+  - Service: The sites you add.
+  - What is sent: A normal visit to that site.
 
 ## Docked websites
 When you dock a website, your browser asks for your permission. Home Cove then removes the headers that stop that site from loading in a frame, only inside Home Cove. A small script reads the page's address and title and controls back, forward, reload and mute.
 
 ## How data is used
-Data is used only to provide the features above. It is not sold, not used for advertising, and not read by the developer. Home Cove's use of information received from Chrome APIs follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
+Data is used only to provide the features above. It is not sold, not used for advertising, and not read by the developer.
+
+In Chrome and Brave, Home Cove's use of information received from Chrome APIs follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+Firefox lists these types of data when you install Home Cove: browsing activity (site addresses sent to get icons), location (the city used for weather) and website content (text you translate). They go only to the services listed above.
 
 ## Deleting your data
 Removing Home Cove deletes the data it stored in your browser. Exported backups stay until you delete them.
