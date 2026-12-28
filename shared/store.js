@@ -1,5 +1,6 @@
 // Storage layer: defaults, load/save helpers, notes, panel requests.
 import { uid, setIconLinks } from './ui.js';
+import { loadLocalIcons } from './browser.js';
 import { addFrameRule, originPatterns } from './frames.js';
 import { CELL_SETS, cellFor } from './organize.js';
 
@@ -83,7 +84,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export async function loadState() {
-  const st = await chrome.storage.local.get(['groups', 'activeGroup', 'settings', 'iconLinks']);
+  const [st] = await Promise.all([chrome.storage.local.get(['groups', 'activeGroup', 'settings', 'iconLinks']), loadLocalIcons()]);
   setIconLinks(st.iconLinks);
   let groups = st.groups;
   if (!Array.isArray(groups) || !groups.length) {
@@ -148,7 +149,7 @@ export function cacheSet(key, data) {
 
 // ---------- framing (webpage widget, web panels) ----------
 export const canFrame = (url) => chrome.permissions.contains({ origins: originPatterns(url) }).catch(() => false);
-/** Must be called straight from a click: Chrome shows its permission prompt. */
+/** Must be called straight from a click: the browser shows its permission prompt. */
 export async function allowFraming(...urls) {
   const origins = [...new Set(urls.flatMap(originPatterns))];
   const granted = await chrome.permissions.request({ origins }).catch(() => false);
@@ -208,4 +209,4 @@ export async function getBar() {
 }
 export const saveBar = (panelBar) => chrome.storage.local.set({ panelBar });
 
-export const BACKUP_KEYS = ['groups', 'settings', 'notes', 'activeGroup', 'tasks', 'events', 'feeds', 'contacts', 'savedSessions', 'panelBar'];
+export const BACKUP_KEYS = ['groups', 'settings', 'notes', 'activeGroup', 'tasks', 'events', 'feeds', 'contacts', 'savedSessions', 'panelBar', 'readingList'];
