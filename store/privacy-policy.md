@@ -5,7 +5,7 @@ Last updated: December 25, 2026
 HomeShelf has no account, no ads and no analytics. Its developer does not receive your data.
 
 ## What stays in your browser
-Your shortcuts, notes, tasks, events, contacts, feeds, saved sessions, sidebar and settings are stored in your browser. HomeShelf reads your bookmarks, history, downloads, reading list, top sites, open tabs and recently closed tabs only to show them to you and carry out what you click.
+Your shortcuts, notes, tasks, events, contacts, feeds, saved sessions, sidebar and settings are stored in your browser. HomeShelf reads your bookmarks, history, downloads, reading list (in Firefox, HomeShelf keeps its own), top sites, open tabs and recently closed tabs only to show them to you and carry out what you click.
 
 A backup file is created only when you export one. It holds your personal data, so keep it somewhere safe.
 
@@ -33,4 +33,4 @@ Data is used only to provide the features above. It is not sold, not used for ad
 Removing HomeShelf deletes the data it stored in your browser. Exported backups stay until you delete them.
 
 ## Contact
-Use the support contact on the HomeShelf page in the Chrome Web Store.
+Use the support contact on the HomeShelf page in the store you installed it from.

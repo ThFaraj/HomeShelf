@@ -1,9 +1,7 @@
 // Small UI toolkit shared by the start page and the side panel.
 
 import { bundledIcon } from './site-icons.js';
-
-/** For messages: HomeShelf runs in both. */
-export const BROWSER = navigator.brave ? 'Brave' : 'Chrome';
+import { browserFavicon } from './browser.js';
 
 // ---------- element builder ----------
 export function h(tag, attrs = {}, ...children) {
@@ -130,13 +128,6 @@ let _iconLinks = {};
 /** Icon addresses the sites themselves use, saved by the service worker: { origin: address }. */
 export function setIconLinks(links) { _iconLinks = links || {}; }
 export function setIconSource(src) { _settingsIconSource = src || 'google'; }
-
-export function browserFavicon(pageUrl, size = 32) {
-  const u = new URL(chrome.runtime.getURL('/_favicon/'));
-  u.searchParams.set('pageUrl', pageUrl);
-  u.searchParams.set('size', String(size));
-  return u.toString();
-}
 
 export function faviconFor(pageUrl, size = 64, source = _settingsIconSource) {
   try {
@@ -390,10 +381,11 @@ export function siteIcon(title, url, cls = 'fav') {
 }
 
 export function imgWithFallback(src, title, url, cls = 'fav') {
+  if (!src) return letterIcon(title, url);
   const img = h('img', { class: cls, src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
   img.addEventListener('error', () => {
     const fb = browserFavicon(url || 'https://example.invalid', 32);
-    if (img.src !== fb) img.src = fb; else img.replaceWith(letterIcon(title, url));
+    if (fb && img.src !== fb) img.src = fb; else img.replaceWith(letterIcon(title, url));
   }, { once: false });
   return img;
 }

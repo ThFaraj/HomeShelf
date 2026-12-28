@@ -1,5 +1,6 @@
 // More panels: Mail, Contacts, Calendar, Tasks, Feeds and Sessions.
-import { BROWSER, h, ICONS, uid, hostOf, timeAgo, letterIcon, faviconFor, imgWithFallback, showMenu, openDialog, confirmDialog, promptDialog, field, toast, openUrl, normalizeUrl, debounce } from '../shared/ui.js';
+import { BROWSER } from '../shared/browser.js';
+import { h, ICONS, uid, hostOf, timeAgo, letterIcon, faviconFor, imgWithFallback, showMenu, openDialog, confirmDialog, promptDialog, field, toast, openUrl, normalizeUrl, debounce } from '../shared/ui.js';
 import { getList, setList, requestOrigin } from '../shared/store.js';
 import { dayKey, eventsOn, eventDialog } from '../shared/calendar.js';
 import { MAIL_SITES, mailAllowed, allowMail, unreadMail } from '../shared/mail.js';
