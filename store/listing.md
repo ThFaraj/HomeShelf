@@ -1,10 +1,10 @@
 # Chrome Web Store listing
 
 ## Name
-Home Cove: A Cozy Home for Your Favorite Sites
+Home Cove
 
 ## Summary (132 characters at most)
-Your start page and sidebar in one: organized shortcuts, handy widgets, and websites docked beside your work. No account needed.
+A cozy home for your favorite sites: a start page and sidebar with shortcuts, widgets, and docked websites. No account needed.
 
 ## Description
 Open a new tab and everything is already there: your sites, your day, and your tools.

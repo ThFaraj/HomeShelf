@@ -1,4 +1,6 @@
-# Home Cove: A Cozy Home for Your Favorite Sites
+# Home Cove
+
+**A cozy home for your favorite sites.**
 
 A start page and side panel for Chrome and Brave (including Brave Origin).
 
