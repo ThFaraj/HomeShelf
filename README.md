@@ -53,7 +53,9 @@ What is different in Firefox:
 
 ### After changing or updating the files
 
-Open `chrome://extensions`, press the reload button on Home Cove, then open a new tab. Your shortcuts and settings stay.
+In Chrome or Brave, open `chrome://extensions`, press the reload button on Home Cove, then open a new tab. Your shortcuts and settings stay.
+
+In Firefox, run `store/build.sh` again and load the new zip the same way as before.
 
 ## Choose your layout
 
@@ -74,10 +76,16 @@ This folder holds only the extension. Your shortcuts, cells, notes, tasks and si
 
 ## Optional
 
+In Chrome and Brave:
+
 - Remove Chrome's strip at the bottom of the page (extension name and *Customize Chrome*): right-click the strip → **Hide footer on new tab page**. Chrome adds it, so Home Cove can't turn it off for you. To bring it back: *Customize Chrome* → **Footer** → **Show footer on new tab page**.
 - Put the side panel on the left: **Chrome Settings → Appearance → Side panel → Show on left**.
 - Make it your home page too: **Settings → On startup → Open the New Tab page**, and **Settings → Appearance → Show home button → New Tab page**.
 - Change the panel shortcut (default `Alt+Shift+P`) at `chrome://extensions/shortcuts`.
+
+In Firefox:
+
+- Change the panel shortcut (default `Alt+Shift+P`): Home Cove settings (gear) → **Panel** → **Shortcut…**.
 
 ## Start page
 
