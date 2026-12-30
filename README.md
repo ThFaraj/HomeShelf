@@ -4,6 +4,11 @@
 
 A start page and side panel for Chrome, Brave (including Brave Origin) and Firefox, with an early version for [Ladybird](#install-in-ladybird).
 
+## What's new in 2.1.5
+
+- **New name**: the extension is now called HomeShelf. Your shortcuts, notes and settings stay when you update.
+- **One codebase**: the Chrome, Firefox and Ladybird packages are now built from the same code.
+
 ## What's new in 2.1.3
 
 - **Your own number keys**: choose which shortcut each number from `1` to `9` opens, wherever it sits on the page. Right-click a shortcut → *Number key…*, or set all nine in settings → *Choose number keys…*. Numbers do nothing until you assign them.
@@ -39,7 +44,7 @@ The same folder works in both browsers, so there is nothing separate to download
 
 ### Install in Firefox
 
-Firefox needs its own package, `HomeShelf-<version>-firefox.zip`. Run `store/build.sh` to make it in the `store` folder.
+Firefox needs its own package, `HomeShelf-<version>-firefox.zip`. Download it from [Releases](https://github.com/ThFaraj/HomeShelf/releases), or run `store/build.sh` to make it in the `store` folder.
 
 Firefox only keeps add-ons that Mozilla has signed. To try the package without that, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the zip. It is removed when Firefox closes, so export a backup first.
 
