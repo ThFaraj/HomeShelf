@@ -7,13 +7,25 @@ export const MAIL_SITES = [['Gmail', 'https://mail.google.com/'], ['Outlook', 'h
 export const mailAllowed = () => chrome.permissions.contains(ORIGINS).catch(() => false);
 export const allowMail = () => chrome.permissions.request(ORIGINS).catch(() => false);
 
+/**
+ * For the background script. When nobody is signed in, Gmail asks for a password, and a page that made the request
+ * would get the browser's own sign-in box, which blocks it. The background script has no window to show one in.
+ */
+export async function mailFeed() {
+  try {
+    const r = await fetch(FEED, { credentials: 'include', cache: 'no-store' });
+    return { status: r.status, url: r.url, text: await r.text() };
+  } catch (e) { return { error: e.message }; }
+}
+
 export async function unreadMail({ fresh = false } = {}) {
   const { 'cache:mail': c } = await chrome.storage.local.get('cache:mail');
   if (c && !fresh && Date.now() - c.t < 4 * 60e3) return c.d;
-  const r = await fetch(FEED, { credentials: 'include', cache: 'no-store' });
+  const r = await chrome.runtime.sendMessage({ type: 'mail-feed' });
+  if (!r || r.error) throw new Error(r?.error || 'no answer');
   if (r.status === 401 || r.status === 403 || !/mail\.google\.com/.test(r.url)) throw new Error('signin');
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+  if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
+  const doc = new DOMParser().parseFromString(r.text, 'text/xml');
   const count = doc.querySelector('fullcount');
   if (!count) throw new Error('signin');
   const text = (el, s) => el.querySelector(s)?.textContent?.trim() || '';

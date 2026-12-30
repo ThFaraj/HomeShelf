@@ -8,6 +8,7 @@ A start page and side panel for Chrome, Brave (including Brave Origin) and Firef
 
 - **New name**: the extension is now called HomeShelf. Your shortcuts, notes and settings stay when you update.
 - **One codebase**: the Chrome, Firefox and Ladybird packages are now built from the same code.
+- **Fixed**: with Gmail connected, being signed out of Google no longer opens a password box over the page.
 
 ## What's new in 2.1.3
 

@@ -1,6 +1,7 @@
 // Background script (a service worker in Chrome): side panel behaviour, right-click menu items.
 import { FIREFOX, openSidePanel, readingList } from './shared/browser.js';
 import { upgradeFrameRules, registerFrameScript, tabLeft } from './shared/frames.js';
+import { mailFeed } from './shared/mail.js';
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
@@ -24,6 +25,13 @@ async function saveIconLinks(tabs) {
   if (JSON.stringify(next) !== JSON.stringify(iconLinks)) await chrome.storage.local.set({ iconLinks: next });
 }
 chrome.tabs.onUpdated.addListener((id, change, tab) => { if (change.favIconUrl) saveIconLinks([tab]); });
+
+// ---------- mail ----------
+chrome.runtime.onMessage.addListener((m, from, reply) => {
+  if (m?.type !== 'mail-feed') return undefined;
+  mailFeed().then(reply);
+  return true; // the answer comes later
+});
 
 async function addMenus() {
   await chrome.contextMenus.removeAll();
