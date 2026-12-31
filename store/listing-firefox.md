@@ -13,30 +13,30 @@ Open a new tab and everything is already there: your sites, your day, and your t
 
 Most start pages stop at shortcuts. HomeShelf adds a full sidebar, so you can take a note, translate a sentence, or keep a website open beside your page without switching tabs.
 
-🔒 PRIVATE BY DESIGN
-• HomeShelf doesn't track you. No ads, no analytics, no account.
-• Your shortcuts, notes, tasks and settings stay on your computer, in your browser. HomeShelf has no servers, and the developer never receives or stores your data.
-• Features that need the internet, such as weather, currency, site icons, translation, search, Gmail and the sites you dock, contact those services directly. They receive only what the feature needs, and their own privacy policies apply.
-• Want a copy of your data? Export a backup whenever you like.
-• HomeShelf is free and open source under the GPL v3 license, so anyone can check exactly what it does. The code is on GitHub: https://github.com/ThFaraj/HomeShelf
+YOUR DATA AND PRIVACY
+• Your shortcuts, notes, tasks and settings are saved in your browser.
+• No account, no ads, no analytics. HomeShelf has no servers, and the developer never receives your data.
+• Free and open source under the GPL v3.0 license: https://github.com/ThFaraj/HomeShelf
 
-WHAT'S NEW IN 2.1
-• Number keys: choose which shortcut each number from 1 to 9 opens
-• Quick filter: matching shortcuts appear as you type
-• More cell colors: 16 to pick from, or any color you like
-• Six new calm background scenes, for twelve in total, with adjustable cell opacity
-• Fill your cells from your browser's bookmarks
-• Put the sidebar on the left or the right, or turn it off on your start page
+HEADS UP: WHAT GOES ONLINE
+These are on by default:
+• Site icons come from Google, which receives the addresses of the sites whose icons are shown. A site itself may also be asked for its icon.
+• Weather comes from Open-Meteo, using a city based on your time zone until you choose one.
+• Currency rates are downloaded from a free exchange rate service.
+
+Want it more private? Set site icons to "Firefox only" in settings, and remove the weather and currency widgets.
+
+Other features go online only when you use or add them: search, online translation, the daily photo, Gmail, feeds, and websites you open in HomeShelf. The privacy policy lists each service and what it receives.
 
 WHAT MAKES HOMESHELF DIFFERENT
 
-★ Websites in your sidebar
+Websites in your sidebar
 Dock the sites you check all day and open them with one click. Each has its own back, forward, reload, zoom, mute, and mobile or desktop view.
 
-★ Shortcuts that sort into cells
-Start with six color-coded cells, then add, rename or remove as many as you like. Prefer no cells? Switch to a plain grid with one click, and switch back whenever you want.
+Shortcuts that sort into cells
+Start with six color-coded cells, then add, rename or remove as many as you like. Prefer no cells? Switch to a plain grid.
 
-★ The same sidebar on other websites
+The same sidebar on other websites
 Open HomeShelf from the toolbar or with Alt+Shift+P. Your notes, tasks and docked sites come with you.
 
 13 TOOLS IN THE SIDEBAR
@@ -46,24 +46,19 @@ Bookmarks, downloads, history, notes, translate, windows and tabs, reading list,
 Weather, currency, clock, calendar, tasks, mail, notes, bookmarks, reading list, history, top sites, downloads, feeds, and webpage.
 
 MAKE IT YOURS
-• Choose a calm built-in scene, a daily photo or your own picture as the background
-• Give each cell its own color, from 16 choices or any color you like
+• Choose a built-in scene, a daily photo or your own picture as the background
+• Pick cell colors, an accent color, icon size and layout
 • Put the sidebar on the left or the right, or turn it off on your start page
-• Choose the accent color, icon size and layout
-• Drag shortcuts, cells and sidebar buttons where you want them
-• Add dividers to group your sidebar buttons
-• Undo changes to shortcuts and widgets with Ctrl+Z
 • Fill your cells from your browser's bookmarks, or import a bookmarks file
-
-QUICK TO USE
-• Start typing to find a shortcut, or search the web
-• Choose a shortcut for each number from 1 to 9, then open it with one key
+• Start typing to find a shortcut, or assign keys 1 to 9 to your favorites
+• Undo changes to shortcuts and widgets with Ctrl+Z
+• Export a backup whenever you like
 
 GOOD TO KNOW
 • HomeShelf replaces your new tab page. Searches use the search engine set in your browser.
+• It asks for access to bookmarks, history, downloads and tabs so it can show them to you in the sidebar and widgets.
 • Firefox asks for your permission before you dock a new website.
 • Some websites and most sign-in pages don't work inside a sidebar.
-• The privacy policy lists every online service HomeShelf uses and what it receives.
 
 ## Homepage and support site
 https://github.com/ThFaraj/HomeShelf
