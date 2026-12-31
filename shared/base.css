@@ -205,8 +205,7 @@ button.cal-day:hover { background: rgba(255,255,255,.08); }
 button.cal-day.today, button.cal-day.today:hover { background: var(--accent); }
 .ev-mark { position: absolute; top: 4px; inset-inline-end: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .today .ev-mark { background: #fff; }
-.tk-add .tk-due { width: 38px; flex: none; padding: 0 9px; color: transparent; }
-.tk-add .tk-due:focus { color: inherit; }
+.tk-add .tk-due { width: 38px; flex: none; padding: 0 9px; }
 .tk-add .tk-due::-webkit-calendar-picker-indicator { margin: 0; cursor: pointer; }
 .tk-date { font-size: 12px; color: var(--muted); flex: none; }
 .tk-date.late { color: var(--danger); }
