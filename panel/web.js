@@ -165,7 +165,7 @@ export function createWebPanels({ view, iconBtn, getBar, editBar, setBadge, acti
       (on) => (on ? sites.set(s.url, s.title) : sites.delete(s.url)));
     const block = (label, chips) => (chips.length ? [h('div', { class: 'section-label' }, label), h('div', { class: 'chips' }, chips)] : []);
     const lists = h('div', { class: 'add-lists' },
-      ...block('Removed buttons', hiddenPanels().map((p) => chip(h('span', { class: 'ico', html: p.icon }), p.name, p.name, (on) => (on ? panels.add(p.id) : panels.delete(p.id))))),
+      ...block('Removed buttons', hiddenPanels().map((p) => chip(h('span', { class: 'ico', icon: p.icon }), p.name, p.name, (on) => (on ? panels.add(p.id) : panels.delete(p.id))))),
       ...block('This page', fresh(tab ? [{ title: tab.title, url: tab.url }] : []).map(siteChip)),
       ...groups.flatMap((g) => block(`From ${g.name}`, fresh(flat(g.tiles || [])).map(siteChip))),
       ...block('Suggestions', fresh([...SUGGESTED.map(([title, url]) => ({ title, url })), ...top]).slice(0, 14).map(siteChip)));

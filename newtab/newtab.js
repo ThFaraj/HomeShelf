@@ -1,6 +1,6 @@
 import { BROWSER, FIREFOX, noSeparators, readingList } from '../shared/browser.js';
 import {
-  h, $, $$, uid, ICONS, debounce, faviconFor, imgWithFallback, siteIcon, letterIcon, hostOf, normalizeUrl, looksLikeUrl,
+  h, $, $$, uid, ICONS, iconNode, debounce, faviconFor, imgWithFallback, siteIcon, letterIcon, hostOf, normalizeUrl, looksLikeUrl,
   showMenu, menuFromButton, openDialog, confirmDialog, promptDialog, field, select, toggle, toast, setIconSource, openUrl,
 } from '../shared/ui.js';
 import {
@@ -173,13 +173,13 @@ function renderNav() {
     });
     return b;
   });
-  const plus = h('button', { type: 'button', class: 'icon-btn', title: 'New group', html: ICONS.plus, onclick: () => menuFromButton(plus, [
+  const plus = h('button', { type: 'button', class: 'icon-btn', title: 'New group', icon: ICONS.plus, onclick: () => menuFromButton(plus, [
     { label: 'New Speed Dial group…', icon: ICONS.grid, onClick: () => addGroup() },
     { label: 'New dashboard…', icon: ICONS.widgets, onClick: () => addGroup(true) },
   ]) });
   nav.replaceChildren(
     ...tabs, plus, h('span', { class: 'nav-sep' }),
-    ...NAV_VIEWS.map(([id, label, ic]) => h('button', { type: 'button', class: 'icon-btn' + (openView === id ? ' active' : ''), title: label, 'aria-label': label, html: ICONS[ic], onclick: () => (openView === id ? switchGroup(state.activeGroup) : showView(id)) })),
+    ...NAV_VIEWS.map(([id, label, ic]) => h('button', { type: 'button', class: 'icon-btn' + (openView === id ? ' active' : ''), title: label, 'aria-label': label, icon: ICONS[ic], onclick: () => (openView === id ? switchGroup(state.activeGroup) : showView(id)) })),
   );
 }
 
@@ -321,8 +321,8 @@ const canDrag = () => S().allowDrag !== false;
 // ---------------------------------------------------------------- speed dial: drawing
 function tileIcon(t) {
   if (isFolder(t) && !t.icon) {
-    return t.tiles.length ? h('div', { class: 'folder-peek' }, t.tiles.slice(0, 4).map((x) => (isFolder(x) ? h('span', { html: ICONS.folder }) : tileIcon(x))))
-      : h('span', { class: 'folder-icon', html: ICONS.folder });
+    return t.tiles.length ? h('div', { class: 'folder-peek' }, t.tiles.slice(0, 4).map((x) => (isFolder(x) ? h('span', { icon: ICONS.folder }) : tileIcon(x))))
+      : h('span', { class: 'folder-icon', icon: ICONS.folder });
   }
   if (t.icon) return imgWithFallback(t.icon, t.title, t.url, 'tile-icon');
   try { new URL(t.url); } catch { return letterIcon(t.title, t.url); }
@@ -338,7 +338,7 @@ function tileEl(t) {
   },
   h('div', { class: 'tile-box' }, S().tileStyle === 'thumb' && t.thumb ? h('img', { class: 'tile-thumb', src: t.thumb, alt: '' }) : tileIcon(t)),
   h('div', { class: 'tile-title', dir: 'auto' }, t.title),
-  h('button', { type: 'button', class: 'tile-more', title: 'More', 'aria-label': `More for ${t.title}`, html: ICONS.more, tabindex: '-1' }));
+  h('button', { type: 'button', class: 'tile-more', title: 'More', 'aria-label': `More for ${t.title}`, icon: ICONS.more, tabindex: '-1' }));
   a.addEventListener('click', (e) => {
     if (e.target.closest('.tile-more')) {
       e.preventDefault(); e.stopPropagation();
@@ -432,13 +432,13 @@ function keysDialog() {
 }
 
 const addTileEl = (cell) => h('button', { type: 'button', class: 'tile add', title: 'Add a shortcut', onclick: () => openTileDialog(null, { cell }) },
-  h('div', { class: 'tile-box', html: ICONS.plus }), h('div', { class: 'tile-title' }, 'Add'));
+  h('div', { class: 'tile-box', icon: ICONS.plus }), h('div', { class: 'tile-title' }, 'Add'));
 
 function cellEl(c, tiles) {
-  const more = h('button', { type: 'button', class: 'icon-btn sm', title: 'Cell menu', 'aria-label': `Menu for ${c.name}`, html: ICONS.more, onclick: () => { const r = more.getBoundingClientRect(); cellMenu(r.left, r.bottom + 4, c); } });
+  const more = h('button', { type: 'button', class: 'icon-btn sm', title: 'Cell menu', 'aria-label': `Menu for ${c.name}`, icon: ICONS.more, onclick: () => { const r = more.getBoundingClientRect(); cellMenu(r.left, r.bottom + 4, c); } });
   const head = h('header', { class: 'cell-head', draggable: c.id && canDrag() ? 'true' : 'false' },
     h('span', { class: 'cell-dot' }), h('h2', { dir: 'auto', title: c.name, ondblclick: () => c.id && renameCell(c) }, c.name),
-    h('button', { type: 'button', class: 'icon-btn sm', title: `Add a shortcut to ${c.name}`, html: ICONS.plus, onclick: () => openTileDialog(null, { cell: c.id }) }),
+    h('button', { type: 'button', class: 'icon-btn sm', title: `Add a shortcut to ${c.name}`, icon: ICONS.plus, onclick: () => openTileDialog(null, { cell: c.id }) }),
     c.id ? more : null);
   const el = h('section', { class: 'cell', dataset: { cell: c.id || '' }, style: { '--cell': c.color || 'var(--muted)' }, 'aria-label': c.name },
     head, h('div', { class: 'cell-tiles' }, tiles.length ? tiles.map(tileEl) : h('div', { class: 'cell-empty' }, 'Drag shortcuts here')));
@@ -457,7 +457,7 @@ function renderDial() {
   document.body.classList.toggle('no-dial', !!g.noDial);
   document.body.classList.toggle('cells', cellsOn());
   $('#crumbs').replaceChildren(...(folders.length ? [
-    h('button', { type: 'button', class: 'btn sm ghost', onclick: () => { folderPath = []; renderDial(); } }, h('span', { html: ICONS.chevronLeft }), g.name),
+    h('button', { type: 'button', class: 'btn sm ghost', onclick: () => { folderPath = []; renderDial(); } }, h('span', { icon: ICONS.chevronLeft }), g.name),
     ...folders.map((f, i) => h('button', { type: 'button', class: 'btn sm ghost', disabled: i === folders.length - 1, onclick: () => { folderPath.length = i + 1; renderDial(); } }, f.title)),
   ] : []));
   if (cellsOn()) {
@@ -556,7 +556,7 @@ function tileMenu(x, y, t) {
   const others = state.groups.filter((o) => o.id !== g.id);
   const inFolder = !g.tiles.includes(t);
   const move = [
-    ...(cellsOn() ? g.cells.filter((c) => c.id !== t.cell).map((c) => ({ label: c.name, icon: `<span class="cell-dot" style="--cell:${c.color}"></span>`, onClick: () => placeTile(t.id, { cell: c.id }) })) : []),
+    ...(cellsOn() ? g.cells.filter((c) => c.id !== t.cell).map((c) => ({ label: c.name, dot: c.color || 'var(--muted)', onClick: () => placeTile(t.id, { cell: c.id }) })) : []),
     ...(inFolder ? [{ label: `Out of this folder`, icon: ICONS.folderOpen, onClick: () => moveTileToGroup(t.id, g.id) }] : []),
     ...others.map((o) => ({ label: o.name, icon: ICONS.grid, onClick: () => moveTileToGroup(t.id, o.id) })),
   ];
@@ -727,7 +727,7 @@ function renderOrganizeHint() {
   $('#hint').replaceChildren(...(wanted ? [h('div', { class: 'hint-bar' },
     h('span', {}, `Sort your ${g.tiles.length} shortcuts into category cells?`),
     h('button', { type: 'button', class: 'btn sm primary', onclick: organizeDialog }, 'Preview'),
-    h('button', { type: 'button', class: 'icon-btn sm', title: 'Dismiss', html: ICONS.close, onclick: () => { S().organizeHintDone = true; persistSettings(); renderDial(); } }))] : []));
+    h('button', { type: 'button', class: 'icon-btn sm', title: 'Dismiss', icon: ICONS.close, onclick: () => { S().organizeHintDone = true; persistSettings(); renderDial(); } }))] : []));
 }
 
 function organizeDialog() {
@@ -760,7 +760,7 @@ function organizeDialog() {
     const box = h('div', { class: 'org-cell', style: { '--cell': colorOf(n) } }, h('b', {}, h('span', { class: 'cell-dot' }), n, h('small', { class: 'muted' }, String(items.length))),
       h('div', { class: 'chips' }, items.map(([t]) => h('button', { type: 'button', class: 'chip', draggable: 'true', title: 'Drag to another cell, or click to choose one',
         ondragstart: (e) => { moving = t; e.dataTransfer.setData('text/plain', t.title); },
-        onclick: () => pickCell(t) }, isFolder(t) ? h('span', { class: 'fav', html: ICONS.folder }) : siteIcon(t.title, t.url), h('span', {}, t.title)))));
+        onclick: () => pickCell(t) }, isFolder(t) ? h('span', { class: 'fav', icon: ICONS.folder }) : siteIcon(t.title, t.url), h('span', {}, t.title)))));
     box.addEventListener('dragover', (e) => { if (moving) e.preventDefault(); });
     box.addEventListener('drop', (e) => { if (!moving) return; e.preventDefault(); choice.set(moving, n); moving = null; draw(); });
     return box;
@@ -815,14 +815,14 @@ async function openTileDialog(tile = null, { cell } = {}) {
   let iconMode = t.icon ? (t.icon.startsWith('data:') ? 'upload' : 'url') : 'auto';
   const iconUrlIn = h('input', { class: 'input', placeholder: 'https://…/icon.png', value: t.icon && !t.icon.startsWith('data:') ? t.icon : '' });
   const fileIn = h('input', { type: 'file', accept: 'image/*', class: 'hidden' });
-  const uploadBtn = h('button', { type: 'button', class: 'btn sm', onclick: () => fileIn.click() }, h('span', { html: ICONS.upload }), 'Choose image…');
+  const uploadBtn = h('button', { type: 'button', class: 'btn sm', onclick: () => fileIn.click() }, h('span', { icon: ICONS.upload }), 'Choose image…');
   const seg = h('div', { class: 'seg' });
   const modeRow = h('div', { class: 'row' });
 
   const drawPreview = () => {
     const url = normalizeUrl(urlIn.value);
     const tmp = { title: titleIn.value || hostOf(url), url, icon: iconMode === 'auto' ? '' : t.icon };
-    preview.replaceChildren(url || tmp.icon ? tileIcon(tmp) : h('span', { html: ICONS.globe, style: { width: '30px', height: '30px', color: 'var(--muted)' } }));
+    preview.replaceChildren(url || tmp.icon ? tileIcon(tmp) : h('span', { icon: ICONS.globe, style: { width: '30px', height: '30px', color: 'var(--muted)' } }));
   };
   const drawMode = () => {
     seg.replaceChildren(...[['auto', 'Automatic'], ['url', 'Image URL'], ['upload', 'Upload']].map(([m, l]) =>
@@ -905,13 +905,13 @@ function renderWidgets() {
   const wrap = $('#widgets');
   const g = group();
   wrap.replaceChildren(...g.widgets.map(widgetEl));
-  $('#addWidget').replaceChildren(h('span', { html: ICONS.plus }), 'Add widget');
+  $('#addWidget').replaceChildren(h('span', { icon: ICONS.plus }), 'Add widget');
 }
 
 function widgetEl(w) {
   const type = WIDGET_TYPES[w.type];
   const title = h('span', { class: 'w-title' }, w.config?.title || type?.name || w.type);
-  const more = h('button', { class: 'icon-btn', title: 'Widget menu', html: ICONS.more });
+  const more = h('button', { class: 'icon-btn', title: 'Widget menu', icon: ICONS.more });
   const head = h('header', { class: 'w-head', draggable: 'true' }, title, more);
   const body = h('div', { class: 'w-body' });
   const el = h('article', { class: `widget ${w.size === 'wide' ? 'wide' : w.size === 'full' ? 'full' : ''} ${w.type === 'webpage' ? 'web' : ''}`, dataset: { id: w.id } }, head, body);
@@ -1078,7 +1078,7 @@ function openWidgetPicker() {
         setTimeout(() => $(`.widget[data-id="${w.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
         if (key === 'feeds' || key === 'webpage') openWidgetSettings(w);
       },
-    }, h('span', { class: 'pi', html: ICONS[t.icon] }), h('b', {}, t.name), h('small', {}, exists ? 'Already on this group' : t.desc)));
+    }, h('span', { class: 'pi', icon: ICONS[t.icon] }), h('b', {}, t.name), h('small', {}, exists ? 'Already on this group' : t.desc)));
   }
   ({ close } = openDialog({ title: `Add a widget to “${g.name}”`, body: grid, wide: true }));
 }
@@ -1167,7 +1167,7 @@ function buildDrawer() {
   const d = $('#drawer');
   const scroll = d.querySelector('.drawer-body')?.scrollTop || 0;
   d.replaceChildren(
-    h('header', { class: 'drawer-head' }, h('h2', {}, 'Start Page'), h('button', { class: 'icon-btn', title: 'Close', html: ICONS.close, onclick: closeDrawer })),
+    h('header', { class: 'drawer-head' }, h('h2', {}, 'Start Page'), h('button', { class: 'icon-btn', title: 'Close', icon: ICONS.close, onclick: closeDrawer })),
     h('div', { class: 'drawer-body' },
       h('h3', {}, 'Search'),
       sw('showSearch', 'Show search field'),
@@ -1197,14 +1197,14 @@ function buildDrawer() {
         sw('fitScreen', 'Fill the screen without scrolling'),
         h('div', { class: 'tip' }, 'Double-click a cell’s name to rename it. Drag the name to move the cell.'),
       ] : []),
-      h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); organizeDialog(); } }, h('span', { html: ICONS.sparkle }), 'Organize into cells…'),
-        h('button', { class: 'btn', onclick: () => importFromChromeFolder('sort') }, h('span', { html: ICONS.bookmark }), 'Fill cells from bookmarks…')),
+      h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); organizeDialog(); } }, h('span', { icon: ICONS.sparkle }), 'Organize into cells…'),
+        h('button', { class: 'btn', onclick: () => importFromChromeFolder('sort') }, h('span', { icon: ICONS.bookmark }), 'Fill cells from bookmarks…')),
 
       h('h3', {}, 'Widgets'),
       sw('showWidgets', 'Show widgets'),
       sel('widgetColumns', 'Columns', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], true),
       range('widgetOpacity', 'Background opacity', 20, 100),
-      h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); openWidgetPicker(); } }, h('span', { html: ICONS.plus }), 'Add widget')),
+      h('div', { class: 'set-stack' }, h('button', { class: 'btn', onclick: () => { closeDrawer(); openWidgetPicker(); } }, h('span', { icon: ICONS.plus }), 'Add widget')),
 
       h('h3', {}, 'Appearance'),
       h('div', { class: 'set-stack' }, h('span', {}, 'Background'), bgSeg),
@@ -1212,7 +1212,7 @@ function buildDrawer() {
       s.bgType === 'preset' ? h('div', { class: 'set-stack' }, swatches) : null,
       s.bgType === 'daily' ? h('div', { class: 'set-stack' }, h('div', { class: 'tip' }, 'A new Unsplash photo every day, loaded from picsum.photos.'), range('bgDim', 'Darken image', 0, 80)) : null,
       s.bgType === 'image' ? h('div', { class: 'set-stack' },
-        h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => bgFile.click() }, h('span', { html: ICONS.upload }), 'Upload image…'),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => bgFile.click() }, h('span', { icon: ICONS.upload }), 'Upload image…'),
           s.bgImage ? h('button', { class: 'btn sm ghost', onclick: () => { set('bgImage', '', false); buildDrawer(); } }, 'Remove') : null),
         bgUrl, bgFile, range('bgDim', 'Darken image', 0, 80)) : null,
       s.bgType !== 'default' ? range('cellOpacity', 'Cell opacity', 0, 100) : null,
@@ -1228,11 +1228,11 @@ function buildDrawer() {
 
       h('h3', {}, 'Import & backup'),
       h('div', { class: 'btn-col' },
-        h('button', { class: 'btn', onclick: importFromFile }, h('span', { html: ICONS.importIcon }), 'Import a bookmarks file…'),
-        h('button', { class: 'btn', onclick: () => importFromChromeFolder('groups') }, h('span', { html: ICONS.bookmark }), `Import a ${BROWSER} bookmarks folder…`),
-        h('button', { class: 'btn', onclick: exportBackup }, h('span', { html: ICONS.download }), 'Export backup'),
-        h('button', { class: 'btn', onclick: restoreBackup }, h('span', { html: ICONS.upload }), 'Restore backup…'),
-        h('button', { class: 'btn danger', onclick: resetAll }, h('span', { html: ICONS.refresh }), 'Reset start page')),
+        h('button', { class: 'btn', onclick: importFromFile }, h('span', { icon: ICONS.importIcon }), 'Import a bookmarks file…'),
+        h('button', { class: 'btn', onclick: () => importFromChromeFolder('groups') }, h('span', { icon: ICONS.bookmark }), `Import a ${BROWSER} bookmarks folder…`),
+        h('button', { class: 'btn', onclick: exportBackup }, h('span', { icon: ICONS.download }), 'Export backup'),
+        h('button', { class: 'btn', onclick: restoreBackup }, h('span', { icon: ICONS.upload }), 'Restore backup…'),
+        h('button', { class: 'btn danger', onclick: resetAll }, h('span', { icon: ICONS.refresh }), 'Reset start page')),
     ),
   );
   d.querySelector('.drawer-body').scrollTop = scroll;
@@ -1490,11 +1490,11 @@ document.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- boot
 (async function init() {
   state = await loadState();
-  $('#settingsBtn').innerHTML = ICONS.settings;
+  $('#settingsBtn').replaceChildren(iconNode(ICONS.settings));
   $('#settingsBtn').addEventListener('click', openSettingsDrawer);
   applySettings();
   renderNav();
-  $('#searchIcon').innerHTML = ICONS.search;
+  $('#searchIcon').replaceChildren(iconNode(ICONS.search));
   renderDial();
   renderWidgets();
   await initPanel($('#panel'), {
