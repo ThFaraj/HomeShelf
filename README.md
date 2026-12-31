@@ -4,6 +4,10 @@
 
 A start page and side panel for Chrome, Brave (including Brave Origin) and Firefox, with an early version for [Ladybird](#install-in-ladybird).
 
+## What's new in 2.1.6
+
+- **Fixed**: the date button next to *Add a task* now shows its calendar icon in Firefox and Ladybird. It was blank.
+
 ## What's new in 2.1.5
 
 - **New name**: the extension is now called HomeShelf. Your shortcuts, notes and settings stay when you update.
