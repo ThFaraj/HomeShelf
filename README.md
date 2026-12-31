@@ -4,7 +4,7 @@
 
 A free and open source start page and sidebar for Chrome, Brave and Firefox, with an early version for [Ladybird](#install-in-ladybird). No account, no ads and no tracking.
 
-**[Get it from the Chrome Web Store](https://chromewebstore.google.com/detail/homeshelf/nbpdicbflkodamklpagkonnlnaipklnk)** · [Guide](GUIDE.md) · [What's new](https://github.com/ThFaraj/HomeShelf/releases)
+**[Get it for Chrome and Brave](https://chromewebstore.google.com/detail/homeshelf/nbpdicbflkodamklpagkonnlnaipklnk)** · **[Get it for Firefox](https://addons.mozilla.org/firefox/addon/homeshelf/)** · [Guide](GUIDE.md) · [What's new](https://github.com/ThFaraj/HomeShelf/releases)
 
 ![The HomeShelf start page, with shortcuts sorted into colored cells and the sidebar on the left](store/images/1-start-page.png)
 
@@ -54,14 +54,10 @@ The same folder works in both browsers, so there is nothing separate to download
 
 ### Install in Firefox
 
-HomeShelf runs in Firefox 148 and later. Mozilla hasn't signed it yet, so for now it can only be loaded until Firefox closes.
+Get it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/homeshelf/). It needs Firefox 148 or later on a computer, and updates by itself.
 
 <details>
-<summary>Steps, and what is different in Firefox</summary>
-
-Firefox needs its own package, `HomeShelf-<version>-firefox.zip`. Download it from [Releases](https://github.com/ThFaraj/HomeShelf/releases), or run `store/build.sh` to make it in the `store` folder.
-
-Firefox only keeps add-ons that Mozilla has signed. To try the package without that, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the zip. It is removed when Firefox closes, so export a backup first.
+<summary>What is different in Firefox, and installing from the files</summary>
 
 What is different in Firefox:
 
@@ -70,6 +66,8 @@ What is different in Firefox:
 - History and bookmarks show a letter for sites whose icon Firefox doesn't share with extensions.
 - Translate uses the online service (MyMemory) when Firefox has no translator for extensions.
 - There is no button to open Firefox's own history window.
+
+To try a package from [Releases](https://github.com/ThFaraj/HomeShelf/releases) or one you built with `store/build.sh`, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `HomeShelf-<version>-firefox.zip`. These packages aren't signed by Mozilla, so Firefox removes them when it closes. Export a backup first.
 
 </details>
 
