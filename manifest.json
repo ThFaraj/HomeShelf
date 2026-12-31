@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "HomeShelf",
   "short_name": "HomeShelf",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "description": "A cozy home for your favorite sites: a start page and sidebar with shortcuts, widgets, and docked websites. No account needed.",
   "minimum_chrome_version": "120",
   "icons": {

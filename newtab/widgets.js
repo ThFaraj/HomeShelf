@@ -1,7 +1,7 @@
 // Dashboard widgets for the start page.
 import { hijriRegion, zoneCity } from '../shared/region.js';
 import {
-  h, ICONS, WEATHER_ICONS, faviconFor, imgWithFallback, hostOf, timeAgo, formatBytes, openUrl, toast,
+  h, ICONS, svgNode, WEATHER_ICONS, faviconFor, imgWithFallback, hostOf, timeAgo, formatBytes, openUrl, toast,
 } from '../shared/ui.js';
 import { BROWSER, BM_ROOT, BM_BAR, bookmarkFolder, noSeparators, browserFavicon, readingList as browserReadingList } from '../shared/browser.js';
 import { cacheGet, cacheSet, getNotes, addNote, noteTitle, requestOrigin, allowFraming, getList, setList } from '../shared/store.js';
@@ -36,7 +36,7 @@ function errorBox(msg, retry) {
   return h('div', { class: 'w-error' }, msg, retry ? h('button', { class: 'btn sm', onclick: retry }, 'Retry') : null);
 }
 const spinner = () => h('div', { class: 'spinner' });
-const icon = (name, cls = 'ico') => h('span', { class: cls, html: ICONS[name] });
+const icon = (name, cls = 'ico') => h('span', { class: cls, icon: ICONS[name] });
 
 // ======================================================================
 // Weather (Open-Meteo, no key needed)
@@ -120,7 +120,7 @@ const weather = {
         h('div', { class: 'wx-city', title: [c.city, c.country].filter(Boolean).join(', ') }, c.city),
         h('div', { class: 'wx-date' }, dateStr),
         h('div', { class: 'wx-now', title: label },
-          h('span', { class: 'wx-ico', html: WEATHER_ICONS[ico] }),
+          h('span', { class: 'wx-ico', icon: WEATHER_ICONS[ico] }),
           h('span', { class: 'wx-temp' }, `${Math.round(cur.temperature_2m)}${deg}`))),
       h('div', { class: 'wx-stats' },
         icon('thermometer', 'i'), h('span', {}, 'Feels like'), h('b', {}, `${Math.round(cur.apparent_temperature)}${deg}`),
@@ -136,7 +136,7 @@ const weather = {
         const pop = d.daily.precipitation_probability_max?.[idx];
         fc.append(h('div', { class: 'wx-day', title: `${fl}${pop != null ? ` · ${pop}% chance of rain` : ''}` },
           new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' }),
-          h('span', { class: 'wx-ico', html: WEATHER_ICONS[fi] }),
+          h('span', { class: 'wx-ico', icon: WEATHER_ICONS[fi] }),
           h('div', {}, h('b', {}, `${Math.round(d.daily.temperature_2m_max[idx])}°`), ' ', h('span', {}, `${Math.round(d.daily.temperature_2m_min[idx])}°`))));
       });
       grid.append(fc);
@@ -297,7 +297,7 @@ const currency = {
         recalc();
       });
       toSel.addEventListener('change', () => { c.to = toSel.value; ctx.save({ to: c.to }); recalc(); });
-      const swap = h('button', { class: 'fx-swap', title: 'Swap', html: ICONS.swap, onclick: async () => {
+      const swap = h('button', { class: 'fx-swap', title: 'Swap', icon: ICONS.swap, onclick: async () => {
         [c.from, c.to] = [c.to, c.from];
         fromSel.value = c.from; toSel.value = c.to;
         ctx.save({ from: c.from, to: c.to });
@@ -341,7 +341,7 @@ const currency = {
       const head = h('div', { class: 'fx-chart-head' },
         h('b', {}, `${fmtFx(last)} ${c.to}`),
         h('span', { class: 'chg ' + (pct >= 0 ? 'up' : 'down') }, `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% (${c.range})`));
-      const chart = h('div', { class: 'fx-chart', html: chartSvg(pts, (body.clientWidth || 360)) });
+      const chart = h('div', { class: 'fx-chart' }, svgNode(chartSvg(pts, (body.clientWidth || 360))));
       view.replaceChildren(controls, head, chart, h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '6px' } }, seg));
     }
 
@@ -426,10 +426,10 @@ const calendar = {
         hTitle = A.m === B.m ? `${A.m} ${A.y} AH` : A.y === B.y ? `${A.m} – ${B.m} ${B.y} AH` : `${A.m} ${A.y} – ${B.m} ${B.y} AH`;
       }
       const head = h('div', { class: 'cal-head' },
-        h('button', { class: 'icon-btn sm', title: 'Previous month', html: ICONS.chevronLeft, onclick: () => { cur = new Date(y, m - 1, 1); draw(); } }),
+        h('button', { class: 'icon-btn sm', title: 'Previous month', icon: ICONS.chevronLeft, onclick: () => { cur = new Date(y, m - 1, 1); draw(); } }),
         h('div', { class: 't' }, title, c.hijri ? h('small', {}, hTitle) : null),
         h('button', { class: 'btn sm ghost', onclick: () => { cur = new Date(); cur.setDate(1); draw(); } }, 'Today'),
-        h('button', { class: 'icon-btn sm', title: 'Next month', html: ICONS.chevron, onclick: () => { cur = new Date(y, m + 1, 1); draw(); } }));
+        h('button', { class: 'icon-btn sm', title: 'Next month', icon: ICONS.chevron, onclick: () => { cur = new Date(y, m + 1, 1); draw(); } }));
       const grid = h('div', { class: 'cal-grid' });
       for (let i = 0; i < 7; i++) {
         const dow = (ws + i) % 7;
@@ -495,7 +495,7 @@ const tasks = {
         const late = it.due && !it.done && it.due < today;
         return h('div', { class: 'tk-item' + (it.done ? ' done' : '') }, cb, h('span', { class: 't', dir: 'auto' }, it.text),
           it.due ? h('span', { class: 'tk-date' + (late ? ' late' : '') }, it.due === today ? 'Today' : new Date(`${it.due}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : null,
-          h('button', { type: 'button', class: 'icon-btn sm', title: 'Delete', html: ICONS.trash, onclick: async () => {
+          h('button', { type: 'button', class: 'icon-btn sm', title: 'Delete', icon: ICONS.trash, onclick: async () => {
             await change((all) => all.filter((t) => t.id !== it.id));
             toast('Task deleted', { action: 'Undo', onAction: () => change((all) => [it, ...all]) });
           } }));
@@ -505,7 +505,7 @@ const tasks = {
         done ? h('button', { type: 'button', class: 'btn sm ghost', onclick: () => change((all) => all.filter((t) => !mine(t) || !t.done)) }, 'Clear completed') : '');
     };
     await draw();
-    body.replaceChildren(h('div', { class: 'tk-add' }, input, due, h('button', { type: 'button', class: 'btn', onclick: add, html: ICONS.plus, title: 'Add', style: { padding: '0 8px', width: '34px' } })), list, foot);
+    body.replaceChildren(h('div', { class: 'tk-add' }, input, due, h('button', { type: 'button', class: 'btn', onclick: add, icon: ICONS.plus, title: 'Add', style: { padding: '0 8px', width: '34px' } })), list, foot);
     const onStore = (ch, area) => { if (area === 'local' && ch.tasks) draw(); };
     chrome.storage.onChanged.addListener(onStore);
     return () => chrome.storage.onChanged.removeListener(onStore);
@@ -593,7 +593,7 @@ const bookmarks = {
       }
       const crumbs = path.length ? h('div', { class: 'w-crumbs' },
         h('button', { onclick: () => { path.length = 0; draw(rootId); } }, '…'),
-        path.map((p, i) => [h('span', { html: ICONS.chevron, style: { width: '12px', height: '12px' } }), h('button', { onclick: () => { path.length = i + 1; draw(p.id); } }, p.title)])) : null;
+        path.map((p, i) => [h('span', { icon: ICONS.chevron, style: { width: '12px', height: '12px' } }), h('button', { onclick: () => { path.length = i + 1; draw(p.id); } }, p.title)])) : null;
       const rows = nodes.map((n) => n.url
         ? h('a', { class: 'w-row', href: n.url, title: n.url, onclick: (e) => linkClick(e, n.url, ctx) }, imgWithFallback(faviconFor(n.url, 32), n.title, n.url), h('span', { class: 't' }, n.title || n.url))
         : h('div', { class: 'w-row', onclick: () => { path.push({ id: n.id, title: n.title }); draw(n.id); } }, icon('folder'), h('span', { class: 't' }, n.title), h('span', { class: 'm' }, '›')));

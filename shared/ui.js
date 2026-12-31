@@ -4,6 +4,17 @@ import { bundledIcon } from './site-icons.js';
 import { browserFavicon } from './browser.js';
 
 // ---------- element builder ----------
+// Turns the extension's own icon and chart markup into nodes. Never pass it user or web content.
+export function svgNode(markup) {
+  return document.adoptNode(new DOMParser().parseFromString(markup, 'text/html').body.firstElementChild);
+}
+
+const parsedIcons = new Map();
+export function iconNode(markup) {
+  if (!parsedIcons.has(markup)) parsedIcons.set(markup, svgNode(markup));
+  return parsedIcons.get(markup).cloneNode(true);
+}
+
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -14,7 +25,7 @@ export function h(tag, attrs = {}, ...children) {
         if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv;
       }
     }
-    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'icon') el.append(iconNode(v));
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (v === true) el.setAttribute(k, '');
@@ -214,7 +225,7 @@ export function showMenu(x, y, items) {
       class: 'ctx-item' + (it.danger ? ' danger' : '') + (it.checked ? ' checked' : ''),
       role: 'menuitem', disabled: it.disabled,
       onclick: (e) => { e.stopPropagation(); closeMenu(); it.onClick?.(e); },
-    }, h('span', { class: 'ctx-ico', html: it.checked ? ICONS.check : (it.icon || '') }), h('span', {}, it.label));
+    }, h('span', { class: 'ctx-ico', icon: it.checked ? ICONS.check : it.icon }, it.dot ? h('span', { class: 'cell-dot', style: { '--cell': it.dot } }) : null), h('span', {}, it.label));
     menu.append(btn);
   }
   document.body.append(menu);
@@ -249,7 +260,7 @@ export function openDialog({ title, body, actions = [], wide = false, onClose })
     dlg.remove(); onClose?.(); });
   const head = h('header', { class: 'dlg-head' },
     h('h2', {}, title),
-    h('button', { class: 'icon-btn', title: 'Close', html: ICONS.close, onclick: close }));
+    h('button', { class: 'icon-btn', title: 'Close', icon: ICONS.close, onclick: close }));
   const foot = h('footer', { class: 'dlg-foot' });
   for (const a of actions) {
     foot.append(h('button', {

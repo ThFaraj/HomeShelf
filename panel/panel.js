@@ -5,7 +5,7 @@ import {
 } from '../shared/browser.js';
 import { otherLanguage } from '../shared/region.js';
 import {
-  h, $, ICONS, debounce, faviconFor, imgWithFallback, siteIcon, hostOf, timeAgo, formatBytes, dayLabel,
+  h, $, ICONS, iconNode, debounce, faviconFor, imgWithFallback, siteIcon, hostOf, timeAgo, formatBytes, dayLabel,
   showMenu, openDialog, confirmDialog, promptDialog, field, select, toggle, toast, openUrl, normalizeUrl, setIconSource, setIconLinks,
 } from '../shared/ui.js';
 import {
@@ -55,12 +55,12 @@ const view = {
     b.onclick = fn || null;
   },
 };
-const iconBtn = (ic, title, onclick, extra = {}) => h('button', { type: 'button', class: 'icon-btn', title, 'aria-label': title, html: ICONS[ic], onclick, ...extra });
-const ico = (name) => h('span', { class: 'ico', html: ICONS[name] });
+const iconBtn = (ic, title, onclick, extra = {}) => h('button', { type: 'button', class: 'icon-btn', title, 'aria-label': title, icon: ICONS[ic], onclick, ...extra });
+const ico = (name) => h('span', { class: 'ico', icon: ICONS[name] });
 function searchBox(placeholder, onInput, value = '') {
   const input = h('input', { class: 'input', type: 'search', placeholder, value, spellcheck: 'false', 'aria-label': placeholder });
   input.addEventListener('input', debounce(() => onInput(input.value.trim()), 180));
-  return h('div', { class: 'search-box' }, h('span', { html: ICONS.search }), input);
+  return h('div', { class: 'search-box' }, h('span', { icon: ICONS.search }), input);
 }
 /** The web page in front, or undefined when that is HomeShelf itself or a browser page. */
 async function activeTab() {
@@ -190,8 +190,8 @@ function railButton(id) {
   if (web) {
     b.append(siteIcon(web.title, web.url));
     b.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); chrome.tabs.create({ url: web.url, active: false }); } });
-    if (web.muted) b.append(h('span', { class: 'corner', html: ICONS.mute }));
-  } else b.innerHTML = ICONS[SECTIONS[id][1]];
+    if (web.muted) b.append(h('span', { class: 'corner', icon: ICONS.mute }));
+  } else b.append(iconNode(ICONS[SECTIONS[id][1]]));
   if (badges[id]) b.append(h('span', { class: 'badge' }, badges[id] > 99 ? '99+' : String(badges[id])));
   b.addEventListener('dragstart', (e) => {
     dragBarId = id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-hb-panel', id);
@@ -300,7 +300,7 @@ function customizeDialog() {
       const t = toggle(!bar.hidden.includes(id), { 'aria-label': `Show ${nameOf(id)}` });
       t.querySelector('input').addEventListener('change', (e) => { onBarEdit = null; setHidden(id, !e.target.checked); drawn = state(); onBarEdit = sync; });
       const web = isWeb(id) ? bar.web.find((w) => w.id === id) : null;
-      const el = h('div', { class: 'cust-row', draggable: 'true' }, h('span', { class: 'ico grip', html: ICONS.drag }),
+      const el = h('div', { class: 'cust-row', draggable: 'true' }, h('span', { class: 'ico grip', icon: ICONS.drag }),
         web ? siteIcon(web.title, web.url) : ico(SECTIONS[id][1]), h('span', { class: 't' }, nameOf(id)),
         web ? iconBtn('trash', `Remove ${web.title}`, () => { webPanels.remove(id); draw(); }) : null, t);
       el.addEventListener('dragstart', (e) => { dragging = id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-hb-panel', id); });
@@ -310,7 +310,7 @@ function customizeDialog() {
       return el;
     };
     const divider = (id) => {
-      const el = h('div', { class: 'cust-row cust-sep', draggable: 'true', dataset: { above: id } }, h('span', { class: 'ico grip', html: ICONS.drag }), h('span', { class: 'line' }),
+      const el = h('div', { class: 'cust-row cust-sep', draggable: 'true', dataset: { above: id } }, h('span', { class: 'ico grip', icon: ICONS.drag }), h('span', { class: 'line' }),
         iconBtn('trash', 'Remove divider', () => { editBar(() => moveDivider([id])); draw(); }));
       const ok = () => dragging && !Array.isArray(dragging) && dragging !== id && isWeb(dragging) === isWeb(id);
       el.addEventListener('dragstart', (e) => { dragging = [id]; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-hb-panel', 'divider'); });
@@ -453,7 +453,7 @@ PANELS.bookmarks = async () => {
       class: 'row-item', draggable: n.parentId !== BM_ROOT ? 'true' : null, tabindex: '0', title: n.url || n.title,
       style: { paddingInlineStart: `${8 + depth * 14}px` },
     },
-    isFolder ? h('span', { class: 'chev' + (open ? ' open' : ''), html: ICONS.chevron }) : h('span', { class: 'chev none' }),
+    isFolder ? h('span', { class: 'chev' + (open ? ' open' : ''), icon: ICONS.chevron }) : h('span', { class: 'chev none' }),
     isFolder ? ico(open ? 'folderOpen' : 'folder') : imgWithFallback(browserFavicon(n.url, 32), n.title, n.url),
     h('span', { class: 't' }, n.title || (isFolder ? 'Untitled folder' : n.url)),
     isFolder && bar.folderBadge && n.children?.length ? h('span', { class: 'm' }, String(n.children.length)) : null);
@@ -668,7 +668,7 @@ PANELS.downloads = async () => {
       acts.append(iconBtn('close', 'Remove from list', (e) => { e.stopPropagation(); chrome.downloads.erase({ id: d.id }); }));
     }
     const r = h('div', { class: 'row-item dl-item' + (d.exists === false || d.state === 'interrupted' ? ' gone' : ''), title: d.filename || d.url },
-      ic ? h('img', { class: 'fico', src: ic, alt: '' }) : h('span', { class: 'ico', html: ICONS.download, style: { width: '24px', height: '24px' } }),
+      ic ? h('img', { class: 'fico', src: ic, alt: '' }) : h('span', { class: 'ico', icon: ICONS.download, style: { width: '24px', height: '24px' } }),
       h('div', { class: 't' }, h('span', { class: 'name' }, name),
         d.state === 'in_progress' ? h('div', { class: 'bar' + (d.paused ? ' paused' : '') }, h('i', { style: { width: `${d.totalBytes > 0 ? pct : 15}%` } })) : null,
         h('small', {}, status(d))),
@@ -952,7 +952,10 @@ async function translateOnDevice(text, src, dst, onProgress) {
   return withTimeout(translators.get(key).translate(text), 15000);
 }
 
-function decodeEntities(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+// Decodes &amp; and the like; tags stay as plain text.
+function decodeEntities(s) {
+  return new DOMParser().parseFromString(`<!doctype html><body>${String(s).replace(/</g, '&lt;')}`, 'text/html').body.textContent;
+}
 async function translateOnline(text, src, dst) {
   const map = (c) => (c === 'zh' ? 'zh-CN' : c === 'zh-Hant' ? 'zh-TW' : c);
   const chunks = [];
@@ -1057,9 +1060,9 @@ PANELS.window = async () => {
   function tabRow(t, groupColor) {
     const fav = t.favIconUrl && !t.favIconUrl.startsWith('chrome://') ? imgWithFallback(t.favIconUrl, t.title, t.url) : imgWithFallback(browserFavicon(t.url || 'about:blank', 32), t.title, t.url);
     const stateIcon = t.audible || t.mutedInfo?.muted
-      ? h('span', { class: 'state btn-like', title: t.mutedInfo?.muted ? 'Unmute' : 'Mute', html: t.mutedInfo?.muted ? ICONS.mute : ICONS.volume,
+      ? h('span', { class: 'state btn-like', title: t.mutedInfo?.muted ? 'Unmute' : 'Mute', icon: t.mutedInfo?.muted ? ICONS.mute : ICONS.volume,
         onclick: (e) => { e.stopPropagation(); chrome.tabs.update(t.id, { muted: !t.mutedInfo?.muted }); } })
-      : t.pinned ? h('span', { class: 'state', title: 'Pinned', html: ICONS.pin }) : null;
+      : t.pinned ? h('span', { class: 'state', title: 'Pinned', icon: ICONS.pin }) : null;
     const r = h('div', {
       class: 'row-item tab-row' + (t.active ? ' active' : '') + (groupColor ? ' in-group' : '') + (t.discarded ? ' discarded' : ''),
       title: `${t.title}\n${t.url}`, draggable: 'true', tabindex: '0', style: groupColor ? { '--tg': groupColor } : null,
@@ -1112,7 +1115,7 @@ PANELS.window = async () => {
       if (!rows.length) return;
       const shut = !opened.has(key);
       out.push(h('div', { class: 'win-head', onclick: () => { if (shut) opened.add(key); else opened.delete(key); draw(); } },
-        h('span', { class: 'chev' + (shut ? '' : ' open'), html: ICONS.chevron }), h('span', { class: 'grow' }, `${label} · ${rows.length}`), !shut && action));
+        h('span', { class: 'chev' + (shut ? '' : ' open'), icon: ICONS.chevron }), h('span', { class: 'grow' }, `${label} · ${rows.length}`), !shut && action));
       if (!shut) out.push(...rows);
     };
     const extra = dupes.flatMap((l) => l.slice(1));
@@ -1142,7 +1145,7 @@ PANELS.window = async () => {
       if (wins.length > 1 || q) {
         const isCol = collapsed.has(w.id);
         parts.push(h('div', { class: 'win-head', onclick: () => { if (isCol) collapsed.delete(w.id); else collapsed.add(w.id); draw(); } },
-          h('span', { class: 'chev' + (isCol ? '' : ' open'), html: ICONS.chevron }),
+          h('span', { class: 'chev' + (isCol ? '' : ' open'), icon: ICONS.chevron }),
           `${w.id === myWindowId ? 'This window' : `Window ${wi + 1}`} · ${tabs.length} tab${tabs.length === 1 ? '' : 's'}${w.incognito ? ' · Private' : ''}`));
         if (isCol) return;
       }
